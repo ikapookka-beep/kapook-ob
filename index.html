@@ -777,6 +777,7 @@
                                     <option value="warming">กำลังอุ่นหม้อต้ม (ON)</option>
                                     <option value="steaming">กำลังใช้งานการอบสมุนไพร (ON)</option>
                                     <option value="off">เสร็จสิ้นการทำงาน (OFF)</option>
+                                    <option value="inspecting">ตรวจสอบความเรียบร้อย</option>
                                     <option value="waiting">รอเปิดใช้งาน (ยังไม่เปิด)</option>
                                 </select>
                             </div>
@@ -1216,6 +1217,18 @@
                         <div class="text-xs text-slate-600">ปิดหม้อต้มและหยุดการนับถอยหลังทันที</div>
                     </div>
                     <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                </button>
+
+                <button type="button" id="boothModeBtn_inspecting" onclick="confirmBoothSwitchMode('inspecting')"
+                    class="w-full text-left p-3 rounded-2xl border-2 border-violet-300 bg-violet-50/80 hover:bg-violet-100/90 transition flex items-center gap-3 shadow-sm">
+                    <span class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center text-base shrink-0 shadow">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-heading font-bold text-sm sm:text-base text-violet-950">ตรวจสอบความเรียบร้อย</div>
+                        <div class="text-xs text-violet-800/90">ตรวจสอบความสะอาด ความปลอดภัย และความพร้อมของตู้อบ</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-violet-500 text-xs"></i>
                 </button>
 
                 <button type="button" id="boothModeBtn_waiting" onclick="confirmBoothSwitchMode('waiting')"
@@ -4549,7 +4562,7 @@
                                     </button>
                                     <button type="button" onclick="openBoothSwitchModal('${escapeHtml(rec.id)}')"
                                         class="px-2.5 py-1.5 rounded-xl ${statusInfo.btnClass} text-xs font-bold shadow-sm transition flex items-center gap-1"
-                                        title="คลิกเพื่อเลือกหรือเปลี่ยนสถานะตู้อบสมุนไพรทั้ง 5 สถานะ">
+                                        title="คลิกเพื่อเลือกหรือเปลี่ยนสถานะตู้อบสมุนไพรทั้ง 6 สถานะ">
                                         <i class="fa-solid ${statusInfo.btnIcon} text-[11px]"></i>
                                         <span>${escapeHtml(statusInfo.btnLabel)}</span>
                                     </button>
@@ -4615,6 +4628,16 @@
                     badgeHtml: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-600 text-white border border-slate-700"><i class="fa-solid fa-circle-check"></i><span>เสร็จสิ้นการทำงาน (OFF)</span></span>`
                 };
             }
+            if (status === 'inspecting') {
+                return {
+                    isOn: false,
+                    label: 'ตรวจสอบความเรียบร้อย',
+                    btnLabel: 'ตรวจสอบความเรียบร้อย',
+                    btnIcon: 'fa-clipboard-check',
+                    btnClass: 'bg-violet-600 hover:bg-violet-700 text-white',
+                    badgeHtml: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-violet-600 text-white border border-violet-700 shadow-sm"><i class="fa-solid fa-clipboard-check"></i><span>ตรวจสอบความเรียบร้อย</span></span>`
+                };
+            }
             return {
                 isOn: false,
                 label: 'รอเปิดใช้งาน (ยังไม่เปิด)',
@@ -4660,10 +4683,10 @@
             }
 
             // Highlight currently active status button in modal
-            const currentSt = ['on', 'warming', 'steaming', 'off', 'waiting'].includes(rec.boothStatus)
+            const currentSt = ['on', 'warming', 'steaming', 'off', 'inspecting', 'waiting'].includes(rec.boothStatus)
                 ? rec.boothStatus
                 : 'waiting';
-            ['on', 'warming', 'steaming', 'off', 'waiting'].forEach(st => {
+            ['on', 'warming', 'steaming', 'off', 'inspecting', 'waiting'].forEach(st => {
                 const btn = document.getElementById(`boothModeBtn_${st}`);
                 if (!btn) return;
                 btn.classList.toggle('ring-2', st === currentSt);
@@ -4734,12 +4757,12 @@
             const idx = records.findIndex(r => r.id === recordId);
             if (idx < 0) return;
 
-            const validStatus = ['on', 'warming', 'steaming', 'off', 'waiting'].includes(newStatus) ? newStatus : 'waiting';
+            const validStatus = ['on', 'warming', 'steaming', 'off', 'inspecting', 'waiting'].includes(newStatus) ? newStatus : 'waiting';
             const rec = records[idx];
             rec.boothStatus = validStatus;
             rec.updatedAt = Date.now();
 
-            if (validStatus === 'off' || validStatus === 'waiting') {
+            if (validStatus === 'off' || validStatus === 'waiting' || validStatus === 'inspecting') {
                 stopRecordTimer(recordId);
             }
 
@@ -4761,6 +4784,8 @@
                 showToast(`ตู้อบ ${boothCode} (ON): กำลังใช้งานการอบสมุนไพร`);
             } else if (validStatus === 'off') {
                 showToast(`ตู้อบ ${boothCode} (OFF): เสร็จสิ้นการทำงาน · ปิดหม้อต้มและหยุดนับถอยหลังแล้ว`);
+            } else if (validStatus === 'inspecting') {
+                showToast(`ตู้อบ ${boothCode}: ตรวจสอบความเรียบร้อย`);
             } else {
                 showToast(`ตู้อบ ${boothCode}: รอเปิดใช้งาน (ยังไม่เปิด)`);
             }
@@ -5827,7 +5852,7 @@
                     meta.restMinutes = Math.max(0, parseInt(seg.slice('พัก:'.length), 10) || 0);
                 } else if (seg.startsWith('สถานะ:')) {
                     const stVal = seg.slice('สถานะ:'.length).trim();
-                    if (['on', 'warming', 'steaming', 'off', 'waiting'].includes(stVal)) meta.boothStatus = stVal;
+                    if (['on', 'warming', 'steaming', 'off', 'inspecting', 'waiting'].includes(stVal)) meta.boothStatus = stVal;
                 } else if (seg.startsWith('ผู้รับผิดชอบ:')) {
                     meta.responsiblePerson = seg.slice('ผู้รับผิดชอบ:'.length).trim();
                 } else if (seg.startsWith('วันที่:')) {
@@ -5867,7 +5892,7 @@
                 `ตั้งหม้อ:${boiler}`,
                 `พัก:${restMins}`,
                 ...(endTime ? [`เสร็จ:${endTime}`] : []),
-                ...(rec.boothStatus && ['on', 'warming', 'steaming', 'off', 'waiting'].includes(rec.boothStatus) ? [`สถานะ:${rec.boothStatus}`] : []),
+                ...(rec.boothStatus && ['on', 'warming', 'steaming', 'off', 'inspecting', 'waiting'].includes(rec.boothStatus) ? [`สถานะ:${rec.boothStatus}`] : []),
                 ...(rec.responsiblePerson ? [`ผู้รับผิดชอบ:${sanitizeMetaToken(rec.responsiblePerson)}`] : []),
                 `วันที่:${dateBE}`,
                 `เวลา:${time}`
@@ -6884,10 +6909,14 @@ function doGet(e) {
                 supText.textContent = 'เจ้าหน้าที่ปิดการทำงานของตู้อบ (OFF) แล้ว การอบสมุนไพรเสร็จสิ้น ขอบคุณที่ใช้บริการ';
             } else if (!isBoothActive) {
                 supBanner.className = 'rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-amber-500/20 border border-amber-400/50 text-amber-100';
-                supIcon.className = 'fa-solid fa-fire-burner text-amber-300 text-base shrink-0 animate-pulse';
+                supIcon.className = boothStatus === 'inspecting'
+                    ? 'fa-solid fa-clipboard-check text-violet-200 text-base shrink-0'
+                    : 'fa-solid fa-fire-burner text-amber-300 text-base shrink-0 animate-pulse';
                 supText.textContent = boothStatus === 'warming'
                     ? 'เจ้าหน้าที่กำลังอุ่นหม้อต้มสมุนไพร กรุณารอสัญญาณก่อนเข้าอบ'
-                    : 'กรุณารอเจ้าหน้าที่เปิดตู้อบและแจ้งสัญญาณเข้าอบ';
+                    : boothStatus === 'inspecting'
+                        ? 'เจ้าหน้าที่กำลังตรวจสอบความเรียบร้อยของตู้อบ กรุณารอสักครู่'
+                        : 'กรุณารอเจ้าหน้าที่เปิดตู้อบและแจ้งสัญญาณเข้าอบ';
             } else if (!st.allowPatientControl) {
                 supBanner.className = 'rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-sky-500/25 border border-sky-300/50 text-sky-100';
                 supIcon.className = 'fa-solid fa-user-nurse text-sky-200 text-base shrink-0';
