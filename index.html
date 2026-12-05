@@ -1686,6 +1686,9 @@
                 <p id="ptStaffResponsibleFooter" class="text-center text-[11px] text-emerald-200/80">
                     อยู่ภายใต้การดูแลของเจ้าหน้าที่กลุ่มงานการแพทย์แผนไทยฯ
                 </p>
+                <div class="pt-2 border-t border-white/15 text-center text-[11px] sm:text-xs text-amber-200/95 font-medium leading-snug">
+                    พัฒนาและดูแลระบบ โดย <strong class="text-white">วัชราภรณ์ อรุณเมือง (กระปุก) แพทย์แผนไทย</strong>
+                </div>
             </div>
         </div>
     </div>
@@ -1736,6 +1739,28 @@
                 class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                 ยกเลิก
             </button>
+        </div>
+    </div>
+
+    <!-- ==================== PATIENT CONTINUOUS ALARM OVERLAY (RINGS UNTIL STOPPED) ==================== -->
+    <div id="patientAlarmOverlay" class="hidden fixed inset-0 z-[80] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="patientAlarmCard" class="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-t-amber-500 text-center space-y-4">
+            <div id="patientAlarmIconWrap" class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-4xl animate-bounce shadow-inner">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div class="space-y-1.5">
+                <h3 id="patientAlarmTitle" class="font-heading text-2xl font-bold text-slate-900">ครบเวลาอบสมุนไพรแล้ว!</h3>
+                <p id="patientAlarmMessage" class="text-sm text-slate-600 leading-relaxed">
+                    กรุณากดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน
+                </p>
+            </div>
+            <div class="pt-2">
+                <button type="button" onclick="stopPatientContinuousAlarm()"
+                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-heading font-bold text-lg shadow-xl shadow-rose-600/35 transition flex items-center justify-center gap-2.5 animate-pulse">
+                    <i class="fa-solid fa-volume-xmark text-xl"></i>
+                    <span>กดเพื่อหยุดเสียงแจ้งเตือน</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1886,6 +1911,9 @@
         let patientTickInterval = null;
         let patientWakeLockSentinel = null;
         let lastPatientAlertFiredKey = '';
+        let sharedAudioCtx = null;
+        let patientAlarmInterval = null;
+        let isPatientAlarmRinging = false;
 
         // ==================== GENERAL HELPERS ====================
         function escapeHtml(str) {
@@ -6554,6 +6582,7 @@ function doGet(e) {
         function exitPatientPreviewMode() {
             isPatientModeActive = false;
             isPatientPreviewOnly = false;
+            stopPatientContinuousAlarm();
             if (patientPollInterval) { clearInterval(patientPollInterval); patientPollInterval = null; }
             if (patientTickInterval) { clearInterval(patientTickInterval); patientTickInterval = null; }
             releasePatientWakeLock();
@@ -6561,6 +6590,115 @@ function doGet(e) {
             syncWithGoogleSheet(false);
         }
         window.exitPatientPreviewMode = exitPatientPreviewMode;
+
+        function unlockPatientAudioContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!sharedAudioCtx) {
+                    sharedAudioCtx = new AudioCtx();
+                }
+                if (sharedAudioCtx.state === 'suspended') {
+                    sharedAudioCtx.resume().catch(() => {});
+                }
+                return sharedAudioCtx;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function playLoudPatientAlarmPulse(isRestComplete = false) {
+            try {
+                const ctx = unlockPatientAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const freqs = isRestComplete
+                    ? [880, 1174.66, 1318.51, 1760]
+                    : [783.99, 1046.5, 1318.51, 1046.5];
+
+                freqs.forEach((freq, idx) => {
+                    const startAt = now + idx * 0.18;
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc1.type = 'triangle';
+                    osc2.type = 'sine';
+                    osc1.frequency.setValueAtTime(freq, startAt);
+                    osc2.frequency.setValueAtTime(freq * 1.5, startAt);
+
+                    gain.gain.setValueAtTime(0.001, startAt);
+                    gain.gain.linearRampToValueAtTime(0.75, startAt + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.01, startAt + 0.34);
+
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc1.start(startAt);
+                    osc2.start(startAt);
+                    osc1.stop(startAt + 0.36);
+                    osc2.stop(startAt + 0.36);
+                });
+            } catch (err) {
+                console.warn('Patient alarm audio skipped:', err);
+            }
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate([450, 150, 450, 150, 600]);
+                }
+            } catch (err) {}
+        }
+
+        function startPatientContinuousAlarm(title, message, isRestComplete = false) {
+            stopPatientContinuousAlarm();
+            isPatientAlarmRinging = true;
+
+            const overlay = document.getElementById('patientAlarmOverlay');
+            const card = document.getElementById('patientAlarmCard');
+            const iconWrap = document.getElementById('patientAlarmIconWrap');
+            const titleEl = document.getElementById('patientAlarmTitle');
+            const msgEl = document.getElementById('patientAlarmMessage');
+
+            if (card) {
+                card.className = `bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border-t-4 ${
+                    isRestComplete ? 'border-t-emerald-500' : 'border-t-amber-500'
+                } text-center space-y-4`;
+            }
+            if (iconWrap) {
+                iconWrap.className = `w-20 h-20 mx-auto rounded-full ${
+                    isRestComplete ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'
+                } flex items-center justify-center text-4xl animate-bounce shadow-inner`;
+                iconWrap.innerHTML = isRestComplete
+                    ? '<i class="fa-solid fa-spa"></i>'
+                    : '<i class="fa-solid fa-bell"></i>';
+            }
+            if (titleEl) titleEl.textContent = title;
+            if (msgEl) msgEl.textContent = message;
+            if (overlay) overlay.classList.remove('hidden');
+
+            playLoudPatientAlarmPulse(isRestComplete);
+            patientAlarmInterval = setInterval(() => {
+                if (!isPatientAlarmRinging) {
+                    stopPatientContinuousAlarm();
+                    return;
+                }
+                playLoudPatientAlarmPulse(isRestComplete);
+            }, 1600);
+        }
+
+        function stopPatientContinuousAlarm() {
+            isPatientAlarmRinging = false;
+            if (patientAlarmInterval) {
+                clearInterval(patientAlarmInterval);
+                patientAlarmInterval = null;
+            }
+            try {
+                if (navigator.vibrate) navigator.vibrate(0);
+            } catch (err) {}
+            document.getElementById('patientAlarmOverlay')?.classList.add('hidden');
+        }
+        window.stopPatientContinuousAlarm = stopPatientContinuousAlarm;
 
         function getNormalizedPatientTimerState(rec) {
             const spec = parseDurationSpec(rec.duration, rec.restMinutes);
@@ -6657,15 +6795,24 @@ function doGet(e) {
                     const alertKey = `steam_${st.currentRound}_${st.targetEndAt}`;
                     if (lastPatientAlertFiredKey !== alertKey) {
                         lastPatientAlertFiredKey = alertKey;
-                        playChimeSound(false);
-                        if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 500]);
                         if (st.currentRound < st.totalRounds && st.restSecondsPerRound > 0) {
+                            const completedRoundNum = st.currentRound;
                             st.phase = 'resting';
                             st.restRemainingSeconds = st.restSecondsPerRound;
                             st.targetEndAt = Date.now() + st.restSecondsPerRound * 1000;
+                            startPatientContinuousAlarm(
+                                `ครบเวลาอบรอบที่ ${completedRoundNum}/${st.totalRounds} แล้ว!`,
+                                `กรุณาออกจากตู้อบเพื่อพัก ${st.restMinutesPerRound} นาที ระบบเริ่มนับเวลาพักให้แล้ว กดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน`,
+                                false
+                            );
                         } else {
                             st.phase = 'completed';
                             st.targetEndAt = 0;
+                            startPatientContinuousAlarm(
+                                'อบสมุนไพรครบทุกรอบแล้ว!',
+                                `ท่านอบสมุนไพรครบทั้ง ${st.totalRounds} รอบเรียบร้อยแล้ว กรุณากดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน`,
+                                false
+                            );
                         }
                         pushPatientTimerUpdateToCloud(st);
                         return;
@@ -6680,17 +6827,25 @@ function doGet(e) {
                     const alertKey = `rest_${st.currentRound}_${st.targetEndAt}`;
                     if (lastPatientAlertFiredKey !== alertKey) {
                         lastPatientAlertFiredKey = alertKey;
-                        playChimeSound(true);
-                        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]);
                         if (st.currentRound < st.totalRounds) {
                             st.currentRound += 1;
                             st.phase = 'waiting';
                             st.remainingSeconds = st.secondsPerRound;
                             st.restRemainingSeconds = st.restSecondsPerRound;
                             st.targetEndAt = 0;
+                            startPatientContinuousAlarm(
+                                'ครบเวลาพักแล้ว! เข้าอบรอบถัดไป',
+                                `พักครบ ${st.restMinutesPerRound} นาทีแล้ว พร้อมเข้าอบสมุนไพรรอบที่ ${st.currentRound}/${st.totalRounds} กรุณากดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน`,
+                                true
+                            );
                         } else {
                             st.phase = 'completed';
                             st.targetEndAt = 0;
+                            startPatientContinuousAlarm(
+                                'เสร็จสิ้นการอบสมุนไพรแล้ว!',
+                                'ครบเวลาพักและจบโปรแกรมการอบสมุนไพรแล้ว กรุณากดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน',
+                                true
+                            );
                         }
                         pushPatientTimerUpdateToCloud(st);
                         return;
@@ -6840,6 +6995,7 @@ function doGet(e) {
             const boothSt = String(patientModeRecord.boothStatus || '').trim();
             if (!(boothSt === 'on' || boothSt === 'steaming') || !st.allowPatientControl) return;
 
+            unlockPatientAudioContext();
             requestPatientWakeLockSilent();
             if (st.phase === 'steaming') {
                 const rem = st.targetEndAt > Date.now() ? Math.max(1, Math.ceil((st.targetEndAt - Date.now()) / 1000)) : st.remainingSeconds;
@@ -6867,6 +7023,7 @@ function doGet(e) {
             const boothSt = String(patientModeRecord.boothStatus || '').trim();
             if (!(boothSt === 'on' || boothSt === 'steaming') || !st.allowPatientControl || st.restSecondsPerRound <= 0) return;
 
+            unlockPatientAudioContext();
             requestPatientWakeLockSilent();
             if (st.phase === 'resting') {
                 const rem = st.targetEndAt > Date.now() ? Math.max(1, Math.ceil((st.targetEndAt - Date.now()) / 1000)) : st.restRemainingSeconds;
