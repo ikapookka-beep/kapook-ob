@@ -94,7 +94,46 @@
         .timer-active-pulse {
             animation: softPulse 2s infinite ease-in-out;
         }
+
+        /* Dedicated Print Root for Elderly-Friendly QR Slips (A5 & A6) */
+        #qrPrintSheetRoot {
+            display: none;
+        }
+
+        @media print {
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body > *:not(#qrPrintSheetRoot) {
+                display: none !important;
+            }
+            #qrPrintSheetRoot {
+                display: flex !important;
+                justify-content: center !important;
+                align-items: flex-start !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            #qrPrintSheetRoot .qr-slip-card {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+        }
     </style>
+    <style id="dynamicQrPrintPageStyle"></style>
 </head>
 <body class="text-slate-800 flex flex-col min-h-screen">
     <div id="pageBackdropLayer" aria-hidden="true"></div>
@@ -170,38 +209,105 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
         <!-- Action Toolbar -->
-        <div class="glass-card rounded-2xl p-3.5 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow">
-                    <i class="fa-solid fa-clipboard-list"></i>
-                </span>
-                <div>
-                    <h2 class="font-heading text-base sm:text-lg font-bold text-slate-800">บันทึกและติดตามรอบการอบสมุนไพร</h2>
-                    <p class="text-xs text-slate-500">ข้อมูลเรียงตามวันเวลาอัตโนมัติ ซิงค์ข้อมูลร่วมกันทุกหน้าจอที่เปิดใช้งาน</p>
+        <div class="glass-card rounded-2xl p-3.5 sm:p-4 shadow-md space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </span>
+                    <div>
+                        <h2 class="font-heading text-base sm:text-lg font-bold text-slate-800">บันทึกและติดตามรอบการอบสมุนไพร</h2>
+                        <p class="text-xs text-slate-500">ข้อมูลเรียงตามวันเวลาอัตโนมัติ ซิงค์ข้อมูลร่วมกันทุกหน้าจอที่เปิดใช้งาน</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="sendTodaySummaryToLine()"
+                        class="flex-1 sm:flex-initial bg-gradient-to-r from-lime-500 to-emerald-600 hover:from-lime-600 hover:to-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-line text-base"></i>
+                        <span>ส่งสรุปเข้า LINE</span>
+                    </button>
+                    <button type="button" onclick="syncWithGoogleSheet(true)"
+                        class="flex-1 sm:flex-initial bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-600 hover:to-cyan-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        <span>ซิงค์ชีต</span>
+                    </button>
+                    <button type="button" onclick="exportToCSV()"
+                        class="flex-1 sm:flex-initial bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>ส่งออก Excel (CSV)</span>
+                    </button>
+                    <button type="button" onclick="resetFormFields(true)"
+                        class="flex-1 sm:flex-initial bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-200 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>ล้างฟอร์ม</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
-                <button type="button" onclick="sendTodaySummaryToLine()"
-                    class="flex-1 sm:flex-initial bg-gradient-to-r from-lime-500 to-emerald-600 hover:from-lime-600 hover:to-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
-                    <i class="fa-brands fa-line text-base"></i>
-                    <span>ส่งสรุปวันนี้เข้า LINE</span>
-                </button>
-                <button type="button" onclick="syncWithGoogleSheet(true)"
-                    class="flex-1 sm:flex-initial bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-600 hover:to-cyan-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-cloud-arrow-down"></i>
-                    <span>ซิงค์ชีต</span>
-                </button>
-                <button type="button" onclick="exportToCSV()"
-                    class="flex-1 sm:flex-initial bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <span>ส่งออก Excel (CSV)</span>
-                </button>
-                <button type="button" onclick="resetFormFields(true)"
-                    class="flex-1 sm:flex-initial bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-200 transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-rotate"></i>
-                    <span>ล้างฟอร์ม</span>
-                </button>
+            <!-- Top Quick Bar: Send Summary to LINE with Date & Time Range Picker -->
+            <div class="pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-xl p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-950 shrink-0">
+                        <i class="fa-brands fa-line text-[#06C755] text-lg"></i>
+                        <span>ส่งสรุปเข้า LINE (เลือกวัน/เวลา):</span>
+                    </span>
+
+                    <!-- Date Picker (Thai BE + Calendar + Today) -->
+                    <div class="flex items-center gap-1">
+                        <input type="text" id="topLineSummaryDateInput" placeholder="เช่น 06/12/2569"
+                            onchange="handleTopLineSummaryDateTextChange(this.value)"
+                            class="w-28 sm:w-32 px-2.5 py-1.5 rounded-xl border border-emerald-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xs font-bold bg-white text-slate-800">
+                        <input type="date" id="topLineSummaryDateNative"
+                            onchange="handleTopLineSummaryNativeDateChange(this.value)"
+                            title="เลือกวันที่จากปฏิทิน"
+                            class="w-8 h-8 px-1 rounded-xl border border-emerald-300 bg-white text-xs cursor-pointer">
+                        <button type="button" onclick="setTopLineSummaryDateToday()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-semibold transition shrink-0">
+                            วันนี้
+                        </button>
+                    </div>
+
+                    <!-- Time Range Selector -->
+                    <select id="topLineSummaryTimeMode" onchange="handleTopLineSummaryTimeModeChange(this.value)"
+                        class="px-2.5 py-1.5 rounded-xl border border-emerald-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xs font-semibold bg-white text-slate-800">
+                        <option value="all">ช่วงเวลา: ทั้งวัน</option>
+                        <option value="morning">ช่วงเช้า (08:00–12:00)</option>
+                        <option value="afternoon">ช่วงบ่าย (12:01–16:30)</option>
+                        <option value="evening">ช่วงเย็น (16:31–20:00)</option>
+                        <option value="custom">กำหนดช่วงเวลาเอง</option>
+                    </select>
+
+                    <!-- Custom Time Range Inputs (Shown when 'custom' is selected) -->
+                    <div id="topLineSummaryCustomTimeWrap" class="hidden items-center gap-1">
+                        <input type="time" id="topLineSummaryTimeStart" value="08:00"
+                            onchange="handleTopLineSummaryCustomTimeChange()"
+                            class="px-2 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-emerald-500">
+                        <span class="text-xs font-bold text-slate-500">–</span>
+                        <input type="time" id="topLineSummaryTimeEnd" value="20:00"
+                            onchange="handleTopLineSummaryCustomTimeChange()"
+                            class="px-2 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- Live Match Count Badge -->
+                    <span id="topLineSummaryCountBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shrink-0">
+                        พบ 0 รอบ
+                    </span>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="openTopLineSummaryModal()"
+                        class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-eye"></i>
+                        <span>ดูตัวอย่าง / แก้ไขข้อความ</span>
+                    </button>
+                    <button type="button" onclick="sendTopLineSummaryDirectToGroup()"
+                        class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>ส่งสรุปเข้ากลุ่ม LINE ทันที</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -789,25 +895,20 @@
                                 </label>
                                 <select id="sortOrderSelect" onchange="handleSortOrderChange(this.value)"
                                     class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xs font-semibold bg-white text-slate-700">
+                                    <option value="asc" selected>น้อยไปมาก (ปัจจุบัน → อนาคต)</option>
                                     <option value="desc">มากไปน้อย (ใหม่ → เก่า)</option>
-                                    <option value="asc">น้อยไปมาก (เก่า → ใหม่)</option>
                                 </select>
                             </div>
                         </div>
 
-                        <!-- Time Status Toggle: All vs Upcoming Only + Past Dates + Reset Button -->
+                        <!-- Time Status Toggle: Hide Passed Times + Past Dates + Multi-Date + Reset Button -->
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
-                                    <button type="button" id="filterTimeBtn_all" onclick="setFilterTimeMode('all')"
-                                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
-                                        <i class="fa-solid fa-list mr-1"></i>เลือกทั้งหมด
-                                    </button>
-                                    <button type="button" id="filterTimeBtn_upcoming" onclick="setFilterTimeMode('upcoming')"
-                                        class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">
-                                        <i class="fa-regular fa-clock mr-1"></i>เฉพาะที่ยังไม่ผ่านเวลา
-                                    </button>
-                                </div>
+                                <button type="button" id="hidePassedTimeToggleBtn" onclick="toggleHidePassedTimes()"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-sm transition flex items-center gap-1.5">
+                                    <i id="hidePassedTimeToggleIcon" class="fa-solid fa-eye-slash"></i>
+                                    <span id="hidePassedTimeToggleLabel">ซ่อนเวลาที่ผ่านไปแล้ว</span>
+                                </button>
 
                                 <button type="button" id="filterPastDatesBtn" onclick="togglePastDatesFilter()"
                                     class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition flex items-center gap-1.5">
@@ -825,7 +926,7 @@
                             <button type="button" id="resetAllFiltersBtn" onclick="resetAllListFilters()"
                                 class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex items-center gap-1">
                                 <i class="fa-solid fa-rotate-left"></i>
-                                <span>ล้างตัวกรองทั้งหมด</span>
+                                <span>คืนค่าเริ่มต้น</span>
                             </button>
                         </div>
 
@@ -1590,6 +1691,92 @@
                         <span>ส่งลิงก์ผ่าน LINE</span>
                     </button>
                 </div>
+
+                <!-- Print Personalized Elderly-Friendly QR Code Slip (A5 & A6) -->
+                <div class="pt-2.5 border-t border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
+                        <span class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-print text-emerald-600"></i>
+                            <span>พิมพ์ใบ QR Code เฉพาะบุคคล (ตัวใหญ่สำหรับผู้สูงอายุ)</span>
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="openPatientQrPrintPreview('A5')"
+                            class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>พิมพ์ A5 ตัวใหญ่พิเศษ</span>
+                        </button>
+                        <button type="button" onclick="openPatientQrPrintPreview('A6')"
+                            class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-note-sticky"></i>
+                            <span>พิมพ์ A6 ประหยัดกระดาษ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PRINT PREVIEW MODAL (ELDERLY-FRIENDLY QR SLIP A5 / A6) ==================== -->
+    <div id="patientQrPrintModal" class="hidden fixed inset-0 z-[55] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border-t-4 border-t-amber-500 space-y-4 max-h-[94vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-print"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-heading text-base sm:text-lg font-bold text-slate-800">ตัวอย่างใบ QR Code เฉพาะบุคคล</h3>
+                        <p class="text-xs text-slate-500">รูปแบบน่ารัก อ่านง่าย ตัวใหญ่ชัดเจนสำหรับผู้สูงอายุ</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePatientQrPrintModal()"
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Paper Size Selector Tabs -->
+            <div class="grid grid-cols-2 gap-2 shrink-0">
+                <button type="button" id="printSizeBtn_A5" onclick="selectPatientQrPrintSize('A5')"
+                    class="py-2.5 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass-plus text-amber-600"></i>
+                    <span>A5 ตัวใหญ่พิเศษ (14.8×21 ซม.)</span>
+                </button>
+                <button type="button" id="printSizeBtn_A6" onclick="selectPatientQrPrintSize('A6')"
+                    class="py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-leaf text-emerald-600"></i>
+                    <span>A6 ประหยัดกระดาษ (10.5×14.8 ซม.)</span>
+                </button>
+            </div>
+
+            <!-- Live Slip Preview Container -->
+            <div class="flex-1 min-h-0 overflow-y-auto bg-slate-100 rounded-2xl p-3 sm:p-4 border border-slate-200 flex justify-center items-start">
+                <div id="patientQrPrintPreviewHost" class="w-full flex justify-center items-start shrink-0 pb-2"></div>
+            </div>
+
+            <!-- Print Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 border-t border-slate-100 shrink-0">
+                <span id="printSizeHintText" class="text-[11px] text-slate-500">
+                    แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นขนาดกระดาษ A5 แนวตั้ง (Portrait) และเปิดพิมพ์สีพื้นหลัง
+                </span>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="closePatientQrPrintModal()"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                        ปิด
+                    </button>
+                    <button type="button" onclick="downloadPatientQrPrintFile()"
+                        class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5"
+                        title="ดาวน์โหลดเป็นไฟล์หน้าพิมพ์สำหรับเปิดสั่งพิมพ์บนเบราว์เซอร์">
+                        <i class="fa-solid fa-download"></i>
+                        <span>โหลดไฟล์พิมพ์</span>
+                    </button>
+                    <button type="button" onclick="executePatientQrPrint()"
+                        class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-heading font-bold shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span id="executePrintBtnLabel">สั่งพิมพ์ใบ QR (A5)</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1898,8 +2085,8 @@
         let filterDateValue = '';
         let filterBoothValue = '';
         let filterStatusValue = '';
-        let filterTimeMode = 'all'; // 'all' | 'upcoming'
-        let sortOrderMode = 'desc'; // 'desc' (มากไปน้อย) | 'asc' (น้อยไปมาก)
+        let filterTimeMode = 'upcoming'; // 'upcoming' (ค่าเริ่มต้น: ปัจจุบัน → อนาคต) | 'all'
+        let sortOrderMode = 'asc'; // 'asc' (น้อยไปมาก: ปัจจุบัน → อนาคต) | 'desc' (มากไปน้อย)
         let pastDatesPanelOpen = false;
         let multiDatePanelOpen = false;
         let multiDateTab = 'multi'; // 'multi' | 'range'
@@ -1915,6 +2102,8 @@
 
         // Patient QR & Mobile Timer Mode State
         let currentQrRecordId = '';
+        let currentQrPrintRecordId = '';
+        let currentQrPrintSize = 'A5'; // 'A5' | 'A6'
         let isPatientModeActive = false;
         let isPatientPreviewOnly = false;
         let patientModeRecordId = '';
@@ -3702,7 +3891,10 @@
 
             if (dateSelect) {
                 const { todayBE, upcomingList, pastList } = getSplitDateBuckets();
-                const opts = ['<option value="">ทุกวันที่</option>'];
+                const allDatesLabel = filterTimeMode === 'upcoming'
+                    ? 'ตั้งแต่วันนี้ → อนาคต (ทุกวัน)'
+                    : 'ทุกวันที่ (รวมที่ผ่านมา)';
+                const opts = [`<option value="">${allDatesLabel}</option>`];
 
                 upcomingList.forEach(item => {
                     const label = item.dateBE === todayBE
@@ -3782,8 +3974,9 @@
         }
 
         function updateFilterControlsUI() {
-            const btnAll = document.getElementById('filterTimeBtn_all');
-            const btnUpcoming = document.getElementById('filterTimeBtn_upcoming');
+            const hidePassedBtn = document.getElementById('hidePassedTimeToggleBtn');
+            const hidePassedIcon = document.getElementById('hidePassedTimeToggleIcon');
+            const hidePassedLabel = document.getElementById('hidePassedTimeToggleLabel');
             const pastBtn = document.getElementById('filterPastDatesBtn');
             const pastBtnLabel = document.getElementById('filterPastDatesBtnLabel');
             const multiBtn = document.getElementById('filterMultiDateBtn');
@@ -3798,13 +3991,25 @@
             if (sortSelect) sortSelect.value = sortOrderMode;
             if (statusSelect) statusSelect.value = filterStatusValue || '';
 
-            if (btnAll && btnUpcoming) {
-                if (filterTimeMode === 'upcoming') {
-                    btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition';
-                    btnUpcoming.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+            if (hidePassedBtn && hidePassedIcon && hidePassedLabel) {
+                const isHidingPassed = filterTimeMode === 'upcoming';
+                const passedCount = records.filter(rec => {
+                    const cleanDate = normalizeThaiDateBE(rec.dateBE);
+                    const recWin = getRecordBookingWindow(rec);
+                    const checkTime = recWin ? recWin.steamEndTime : normalizeTimeHM(rec.time);
+                    return isSteamDateTimePassed(cleanDate, checkTime);
+                }).length;
+
+                if (isHidingPassed) {
+                    hidePassedBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-sm transition flex items-center gap-1.5';
+                    hidePassedIcon.className = 'fa-solid fa-eye-slash';
+                    hidePassedLabel.textContent = passedCount > 0
+                        ? `ซ่อนเวลาที่ผ่านไปแล้ว (${passedCount})`
+                        : 'ซ่อนเวลาที่ผ่านไปแล้ว';
                 } else {
-                    btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
-                    btnUpcoming.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition';
+                    hidePassedBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition flex items-center gap-1.5';
+                    hidePassedIcon.className = 'fa-solid fa-eye';
+                    hidePassedLabel.textContent = 'ซ่อนเวลาที่ผ่านไปแล้ว (ปิด)';
                 }
             }
 
@@ -3839,8 +4044,8 @@
                 filterDateValue ||
                 filterBoothValue ||
                 filterStatusValue ||
-                filterTimeMode !== 'all' ||
-                sortOrderMode !== 'desc' ||
+                filterTimeMode !== 'upcoming' ||
+                sortOrderMode !== 'asc' ||
                 selectedMultiDates.length > 0 ||
                 filterRangeStart ||
                 filterRangeEnd ||
@@ -4201,12 +4406,21 @@
         }
         window.setFilterTimeMode = setFilterTimeMode;
 
+        function toggleHidePassedTimes() {
+            const nextMode = filterTimeMode === 'upcoming' ? 'all' : 'upcoming';
+            setFilterTimeMode(nextMode);
+            showToast(nextMode === 'upcoming'
+                ? 'ซ่อนรายการที่ผ่านเวลาไปแล้ว (แสดงปัจจุบัน → อนาคต)'
+                : 'แสดงรายการทั้งหมดรวมเวลาที่ผ่านไปแล้ว');
+        }
+        window.toggleHidePassedTimes = toggleHidePassedTimes;
+
         function resetAllListFilters() {
             filterDateValue = '';
             filterBoothValue = '';
             filterStatusValue = '';
-            filterTimeMode = 'all';
-            sortOrderMode = 'desc';
+            filterTimeMode = 'upcoming';
+            sortOrderMode = 'asc';
             pastDatesPanelOpen = false;
             multiDatePanelOpen = false;
             selectedMultiDates = [];
@@ -4220,7 +4434,7 @@
             document.getElementById('clearSearchBtn')?.classList.add('hidden');
 
             renderRecordsList();
-            showToast('รีเซ็ตตัวกรองและแสดงรายการทั้งหมดแล้ว');
+            showToast('คืนค่าเริ่มต้น (แสดงตั้งแต่วันนี้และเวลาปัจจุบัน → อนาคต)');
         }
         window.resetAllListFilters = resetAllListFilters;
 
@@ -4339,6 +4553,7 @@
 
             populateFilterDropdownOptions();
             updateFilterControlsUI();
+            syncTopLineSummaryBarUI();
 
             const q = (document.getElementById('searchRecordsInput')?.value || '').trim().toLowerCase();
             let filtered = sortRecordsChronologically(records, sortOrderMode);
@@ -5635,6 +5850,8 @@
                     : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-400 text-white';
             }
 
+            syncTopLineSummaryBarUI(matchedList.length, totalPeople);
+
             const lines = matchedList.length > 0
                 ? [
                     `🌿 สรุปรายการอบสมุนไพร วันที่ ${targetDate}`,
@@ -5663,6 +5880,138 @@
             return msg;
         }
         window.updateLineSummaryPreview = updateLineSummaryPreview;
+
+        function syncTopLineSummaryBarUI(precomputedRounds = null, precomputedPeople = null) {
+            const targetDate = normalizeThaiDateBE(lineSummaryDateBE) || getCurrentThaiDateBE();
+            lineSummaryDateBE = targetDate;
+
+            const topDateInput = document.getElementById('topLineSummaryDateInput');
+            const topDateNative = document.getElementById('topLineSummaryDateNative');
+            const topTimeSelect = document.getElementById('topLineSummaryTimeMode');
+            const topCustomWrap = document.getElementById('topLineSummaryCustomTimeWrap');
+            const topStart = document.getElementById('topLineSummaryTimeStart');
+            const topEnd = document.getElementById('topLineSummaryTimeEnd');
+            const modalStart = document.getElementById('lineSummaryTimeStart');
+            const modalEnd = document.getElementById('lineSummaryTimeEnd');
+            const topBadge = document.getElementById('topLineSummaryCountBadge');
+
+            if (topDateInput && document.activeElement !== topDateInput) topDateInput.value = targetDate;
+            if (topDateNative) topDateNative.value = thaiBEToNativeISO(targetDate);
+            if (topTimeSelect) topTimeSelect.value = lineSummaryTimeMode;
+
+            if (topCustomWrap) {
+                const isCustom = lineSummaryTimeMode === 'custom';
+                topCustomWrap.classList.toggle('hidden', !isCustom);
+                topCustomWrap.classList.toggle('flex', isCustom);
+            }
+            if (topStart && modalStart && document.activeElement !== topStart) {
+                topStart.value = modalStart.value || '08:00';
+            }
+            if (topEnd && modalEnd && document.activeElement !== topEnd) {
+                topEnd.value = modalEnd.value || '20:00';
+            }
+
+            let roundsCount = precomputedRounds;
+            let peopleCount = precomputedPeople;
+            if (roundsCount === null || peopleCount === null) {
+                const rangeSpec = getLineSummaryTimeRangeSpec();
+                const matched = records.filter(r => {
+                    if (normalizeThaiDateBE(r.dateBE) !== targetDate) return false;
+                    if (rangeSpec.startMin === null || rangeSpec.endMin === null) return true;
+                    const tMin = timeHMToMinutes(r.time);
+                    if (tMin === null) return false;
+                    return tMin >= rangeSpec.startMin && tMin <= rangeSpec.endMin;
+                });
+                roundsCount = matched.length;
+                peopleCount = matched.reduce((sum, r) => sum + getRecordOccupantCount(r), 0);
+            }
+
+            if (topBadge) {
+                topBadge.textContent = roundsCount > 0
+                    ? `พบ ${roundsCount} รอบ (${peopleCount} คน)`
+                    : 'ไม่มีรายการ';
+                topBadge.className = roundsCount > 0
+                    ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shrink-0'
+                    : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-400 text-white shrink-0';
+            }
+        }
+
+        function handleTopLineSummaryDateTextChange(rawVal) {
+            const clean = String(rawVal || '').trim();
+            lineSummaryDateBE = clean ? normalizeThaiDateBE(clean) : getCurrentThaiDateBE();
+            updateLineSummaryPreview(false);
+        }
+        window.handleTopLineSummaryDateTextChange = handleTopLineSummaryDateTextChange;
+
+        function handleTopLineSummaryNativeDateChange(isoVal) {
+            if (!isoVal) return;
+            lineSummaryDateBE = normalizeThaiDateBE(isoVal);
+            updateLineSummaryPreview(false);
+        }
+        window.handleTopLineSummaryNativeDateChange = handleTopLineSummaryNativeDateChange;
+
+        function setTopLineSummaryDateToday() {
+            lineSummaryDateBE = getCurrentThaiDateBE();
+            updateLineSummaryPreview(false);
+        }
+        window.setTopLineSummaryDateToday = setTopLineSummaryDateToday;
+
+        function handleTopLineSummaryTimeModeChange(mode) {
+            lineSummaryTimeMode = ['all', 'morning', 'afternoon', 'evening', 'custom'].includes(mode) ? mode : 'all';
+            updateLineSummaryPreview(false);
+        }
+        window.handleTopLineSummaryTimeModeChange = handleTopLineSummaryTimeModeChange;
+
+        function handleTopLineSummaryCustomTimeChange() {
+            const topStart = document.getElementById('topLineSummaryTimeStart');
+            const topEnd = document.getElementById('topLineSummaryTimeEnd');
+            const modalStart = document.getElementById('lineSummaryTimeStart');
+            const modalEnd = document.getElementById('lineSummaryTimeEnd');
+            if (topStart && modalStart) modalStart.value = topStart.value || '08:00';
+            if (topEnd && modalEnd) modalEnd.value = topEnd.value || '20:00';
+            updateLineSummaryPreview(false);
+        }
+        window.handleTopLineSummaryCustomTimeChange = handleTopLineSummaryCustomTimeChange;
+
+        function openTopLineSummaryModal() {
+            const msg = updateLineSummaryPreview(false);
+            openLineShareModal(msg, { showSummaryFilters: true });
+        }
+        window.openTopLineSummaryModal = openTopLineSummaryModal;
+
+        function sendTopLineSummaryDirectToGroup() {
+            const msg = updateLineSummaryPreview(true);
+            const url = getSheetWebAppUrl();
+            const lineCfg = getLineConfig();
+            if (!url || !lineCfg.token || !lineCfg.groupId) {
+                showToast('กรุณาตั้งค่า Web App URL, LINE Token และ Group ID ในหน้า "ตั้งค่าชีต & LINE" ก่อน');
+                openSheetConfigModal();
+                return;
+            }
+
+            const payloadObj = {
+                action: 'lineNotifyOnly',
+                lineToken: lineCfg.token,
+                lineGroupId: lineCfg.groupId,
+                lineMessage: msg
+            };
+
+            showToast('กำลังส่งสรุปเข้ากลุ่ม LINE ผ่าน Google Sheet...');
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payloadObj)
+            }).then(() => {
+                showToast(`ส่งสรุปวันที่ ${lineSummaryDateBE} เข้ากลุ่ม LINE เรียบร้อยแล้ว!`);
+            }).catch(() => {
+                const sep = url.includes('?') ? '&' : '?';
+                fetch(`${url}${sep}payload=${encodeURIComponent(JSON.stringify(payloadObj))}`, { method: 'GET', mode: 'no-cors' })
+                    .then(() => showToast(`ส่งสรุปวันที่ ${lineSummaryDateBE} เข้ากลุ่ม LINE เรียบร้อยแล้ว!`))
+                    .catch(() => showToast('ส่งไม่สำเร็จ กรุณาตรวจสอบการตั้งค่า Apps Script'));
+            });
+        }
+        window.sendTopLineSummaryDirectToGroup = sendTopLineSummaryDirectToGroup;
 
         function setLineSummaryTimeMode(mode) {
             lineSummaryTimeMode = ['all', 'morning', 'afternoon', 'evening', 'custom'].includes(mode) ? mode : 'all';
@@ -5697,8 +6046,9 @@
         window.handleLineSummaryNativeDateChange = handleLineSummaryNativeDateChange;
 
         function sendTodaySummaryToLine() {
-            lineSummaryDateBE = getCurrentThaiDateBE();
-            lineSummaryTimeMode = 'all';
+            if (!lineSummaryDateBE) {
+                lineSummaryDateBE = getCurrentThaiDateBE();
+            }
             const msg = updateLineSummaryPreview(false);
             openLineShareModal(msg, { showSummaryFilters: true });
         }
@@ -6578,6 +6928,583 @@ function doGet(e) {
         }
         window.launchPatientPreviewFromModal = launchPatientPreviewFromModal;
 
+        // ==================== PERSONALIZED ELDERLY-FRIENDLY QR SLIP PRINTING (A5 & A6) ====================
+        function buildPatientQrSlipMarkup(rec, shareUrl, sizeCode = 'A5') {
+            const isA5 = sizeCode !== 'A6';
+            const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
+            const cleanDate = normalizeThaiDateBE(rec.dateBE) || getCurrentThaiDateBE();
+            const cleanTime = normalizeTimeHM(rec.time) || '--:--';
+            const recWin = getRecordBookingWindow(rec);
+            const cleanBoiler = recWin ? recWin.boilerOpenTime : (normalizeTimeHM(rec.boilerOpenTime) || '--:--');
+            const cleanEndTime = recWin ? recWin.steamEndTime : (normalizeTimeHM(rec.steamEndTime) || '--:--');
+            const occ = getRecordOccupantCount(rec);
+            const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=6&data=${encodeURIComponent(shareUrl)}`;
+            const cleanNote = stripSheetMetaFromNote(rec.note);
+
+            const patientBlock = occ === 2
+                ? `
+                    <div class="slip-patient-name">1) ${escapeHtml(rec.patientName || '-')}</div>
+                    <div class="slip-patient-name slip-patient-name-2">2) ${escapeHtml(rec.patientName2 || '-')}</div>
+                    <div class="slip-patient-sub">นั่งอบร่วมกัน 2 ท่าน / ตู้</div>
+                `
+                : `
+                    <div class="slip-patient-name">${escapeHtml(rec.patientName || '-')}</div>
+                    <div class="slip-patient-sub">ผู้รับบริการอบสมุนไพร (1 ท่าน / ตู้)</div>
+                `;
+
+            return `
+                <div class="qr-slip-card ${isA5 ? 'size-a5' : 'size-a6'}">
+                    <!-- Cute Herbal Header -->
+                    <div class="slip-header">
+                        <div class="slip-header-badge">🌿 บัตรคิว &amp; นาฬิกาอบสมุนไพร 🌿</div>
+                        <div class="slip-hospital">กลุ่มงานการแพทย์แผนไทยและการแพทย์ทางเลือก</div>
+                        <div class="slip-hospital-sub">โรงพยาบาลชัยนาทนเรนทร</div>
+                    </div>
+
+                    <!-- Booth & Date Pill Row -->
+                    <div class="slip-top-pills">
+                        <div class="slip-booth-pill">🚪 ตู้อบ ${escapeHtml(boothCode)}</div>
+                        <div class="slip-date-pill">📅 วันที่ ${escapeHtml(cleanDate)}</div>
+                    </div>
+
+                    <!-- Patient Name Card -->
+                    <div class="slip-patient-box">
+                        <div class="slip-section-label">💛 ชื่อผู้รับบริการ</div>
+                        ${patientBlock}
+                    </div>
+
+                    <!-- All Times Grid (Boiler / Steam Start / Steam End) -->
+                    <div class="slip-times-grid">
+                        <div class="slip-time-item time-boiler">
+                            <div class="slip-time-label">🔥 ตั้งหม้อ/เปิดตู้</div>
+                            <div class="slip-time-value">${escapeHtml(cleanBoiler)} น.</div>
+                        </div>
+                        <div class="slip-time-item time-start">
+                            <div class="slip-time-label">🕒 เวลาเข้าอบ</div>
+                            <div class="slip-time-value">${escapeHtml(cleanTime)} น.</div>
+                        </div>
+                        <div class="slip-time-item time-end">
+                            <div class="slip-time-label">🏁 อบเสร็จสิ้น</div>
+                            <div class="slip-time-value">${escapeHtml(cleanEndTime)} น.</div>
+                        </div>
+                    </div>
+
+                    <!-- Program Spec (Duration, Temp, Staff) -->
+                    <div class="slip-details-box">
+                        <div class="slip-detail-line">
+                            <span>⏳ <strong>รอบการอบ:</strong> ${escapeHtml(rec.duration || '10 นาที 3 รอบ (พัก 5 น./รอบ)')}</span>
+                        </div>
+                        <div class="slip-detail-line">
+                            <span>🌡️ <strong>อุณหภูมิ:</strong> ${escapeHtml(rec.temperature || DEFAULT_TEMPERATURE)}</span>
+                        </div>
+                        ${rec.responsiblePerson ? `
+                            <div class="slip-detail-line">
+                                <span>👩‍⚕️ <strong>ผู้ดูแล:</strong> ${escapeHtml(rec.responsiblePerson)}</span>
+                            </div>
+                        ` : ''}
+                        ${cleanNote ? `
+                            <div class="slip-detail-line slip-note-line">
+                                <span>📝 <strong>หมายเหตุ:</strong> ${escapeHtml(cleanNote)}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Cute Large QR Code & Elderly Instructions -->
+                    <div class="slip-qr-section">
+                        <div class="slip-qr-frame">
+                            <img src="${escapeHtml(qrImgUrl)}" alt="QR Code นาฬิกาอบสมุนไพร" class="slip-qr-img">
+                        </div>
+                        <div class="slip-qr-guide">
+                            <div class="slip-qr-title">📱 สแกนดูนาฬิกาจับเวลา</div>
+                            <div class="slip-qr-step">1. เปิดกล้องมือถือ หรือ LINE</div>
+                            <div class="slip-qr-step">2. ส่องที่รูป QR Code นี้</div>
+                            <div class="slip-qr-step">3. กดลิงก์เพื่อดูเวลานับถอยหลัง</div>
+                            <div class="slip-qr-tip">🔔 มีปุ่มเรียกเจ้าหน้าที่เมื่อร้อนเกินไป</div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Credit -->
+                    <div class="slip-footer">
+                        พัฒนาและดูแลระบบ โดย วัชราภรณ์ อรุณเมือง (กระปุก) แพทย์แผนไทย
+                    </div>
+                </div>
+            `;
+        }
+
+        function getPatientQrSlipStyles(sizeCode = 'A5') {
+            const isA5 = sizeCode !== 'A6';
+            return `
+                .qr-slip-card, .qr-slip-card * {
+                    box-sizing: border-box;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+                .qr-slip-card {
+                    width: 100%;
+                    height: auto;
+                    flex-shrink: 0;
+                    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 30%, #fffbeb 100%);
+                    border: 2.5px solid #059669;
+                    border-radius: ${isA5 ? '18px' : '16px'};
+                    font-family: 'Sarabun', sans-serif;
+                    color: #0f172a;
+                    box-shadow: 0 8px 24px rgba(5, 150, 105, 0.12);
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+                }
+                .qr-slip-card.size-a5 {
+                    max-width: 138mm;
+                    padding: 10px 13px;
+                }
+                .qr-slip-card.size-a6 {
+                    max-width: 98mm;
+                    padding: 8px 10px;
+                }
+                .qr-slip-card .slip-header {
+                    text-align: center;
+                    background: linear-gradient(135deg, #047857 0%, #0d9488 100%);
+                    color: #ffffff;
+                    border-radius: ${isA5 ? '14px' : '12px'};
+                    padding: ${isA5 ? '8px 10px' : '6px 8px'};
+                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                }
+                .qr-slip-card .slip-header-badge {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: ${isA5 ? '20px' : '15px'};
+                    line-height: 1.2;
+                    color: #fef08a;
+                }
+                .qr-slip-card .slip-hospital {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 600;
+                    font-size: ${isA5 ? '13px' : '10.5px'};
+                    margin-top: 2px;
+                }
+                .qr-slip-card .slip-hospital-sub {
+                    font-size: ${isA5 ? '12px' : '10px'};
+                    color: #d1fae5;
+                }
+                .qr-slip-card .slip-top-pills {
+                    display: flex;
+                    gap: ${isA5 ? '7px' : '5px'};
+                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                }
+                .qr-slip-card .slip-booth-pill, .qr-slip-card .slip-date-pill {
+                    flex: 1;
+                    text-align: center;
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    border-radius: ${isA5 ? '12px' : '10px'};
+                    padding: ${isA5 ? '6px 5px' : '5px 4px'};
+                    font-size: ${isA5 ? '18px' : '13.5px'};
+                    line-height: 1.15;
+                }
+                .qr-slip-card .slip-booth-pill {
+                    background: #fef3c7;
+                    border: 2px solid #d97706;
+                    color: #92400e;
+                }
+                .qr-slip-card .slip-date-pill {
+                    background: #e0f2fe;
+                    border: 2px solid #0284c7;
+                    color: #075985;
+                }
+                .qr-slip-card .slip-patient-box {
+                    background: #ffffff;
+                    border: 2px dashed #10b981;
+                    border-radius: ${isA5 ? '14px' : '12px'};
+                    padding: ${isA5 ? '8px 10px' : '6px 8px'};
+                    text-align: center;
+                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                }
+                .qr-slip-card .slip-section-label {
+                    font-size: ${isA5 ? '13px' : '10.5px'};
+                    font-weight: 700;
+                    color: #047857;
+                }
+                .qr-slip-card .slip-patient-name {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: ${isA5 ? '25px' : '19px'};
+                    color: #0f172a;
+                    line-height: 1.2;
+                    margin-top: 2px;
+                    word-break: break-word;
+                }
+                .qr-slip-card .slip-patient-name-2 {
+                    color: #3730a3;
+                    font-size: ${isA5 ? '21px' : '16.5px'};
+                }
+                .qr-slip-card .slip-patient-sub {
+                    font-size: ${isA5 ? '12px' : '10px'};
+                    color: #475569;
+                    font-weight: 600;
+                    margin-top: 2px;
+                }
+                .qr-slip-card .slip-times-grid {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: ${isA5 ? '6px' : '4px'};
+                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                }
+                .qr-slip-card .slip-time-item {
+                    border-radius: ${isA5 ? '12px' : '10px'};
+                    padding: ${isA5 ? '6px 4px' : '5px 3px'};
+                    text-align: center;
+                    border: 2px solid;
+                }
+                .qr-slip-card .slip-time-item.time-boiler {
+                    background: #fffbeb;
+                    border-color: #f59e0b;
+                    color: #92400e;
+                }
+                .qr-slip-card .slip-time-item.time-start {
+                    background: #ecfdf5;
+                    border-color: #10b981;
+                    color: #065f46;
+                }
+                .qr-slip-card .slip-time-item.time-end {
+                    background: #eff6ff;
+                    border-color: #3b82f6;
+                    color: #1e40af;
+                }
+                .qr-slip-card .slip-time-label {
+                    font-size: ${isA5 ? '12px' : '9.5px'};
+                    font-weight: 700;
+                    line-height: 1.1;
+                }
+                .qr-slip-card .slip-time-value {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: ${isA5 ? '19px' : '15px'};
+                    line-height: 1.2;
+                    margin-top: 2px;
+                }
+                .qr-slip-card .slip-details-box {
+                    background: #f8fafc;
+                    border: 1.5px solid #cbd5e1;
+                    border-radius: ${isA5 ? '12px' : '10px'};
+                    padding: ${isA5 ? '7px 10px' : '5px 8px'};
+                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                    font-size: ${isA5 ? '14px' : '11px'};
+                    line-height: 1.35;
+                }
+                .qr-slip-card .slip-detail-line {
+                    color: #1e293b;
+                }
+                .qr-slip-card .slip-note-line {
+                    color: #92400e;
+                    margin-top: 2px;
+                }
+                .qr-slip-card .slip-qr-section {
+                    display: flex;
+                    align-items: center;
+                    gap: ${isA5 ? '10px' : '8px'};
+                    background: #ffffff;
+                    border: 2px solid #059669;
+                    border-radius: ${isA5 ? '14px' : '12px'};
+                    padding: ${isA5 ? '8px 10px' : '6px 8px'};
+                    margin-bottom: ${isA5 ? '6px' : '5px'};
+                }
+                .qr-slip-card .slip-qr-frame {
+                    flex-shrink: 0;
+                    background: #ffffff;
+                    border: 2px solid #d1fae5;
+                    border-radius: 12px;
+                    padding: ${isA5 ? '4px' : '3px'};
+                }
+                .qr-slip-card .slip-qr-img {
+                    display: block;
+                    width: ${isA5 ? '118px' : '90px'};
+                    height: ${isA5 ? '118px' : '90px'};
+                    object-fit: contain;
+                }
+                .qr-slip-card .slip-qr-guide {
+                    flex: 1;
+                    text-align: left;
+                }
+                .qr-slip-card .slip-qr-title {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: ${isA5 ? '16.5px' : '12.5px'};
+                    color: #047857;
+                    margin-bottom: ${isA5 ? '3px' : '2px'};
+                }
+                .qr-slip-card .slip-qr-step {
+                    font-size: ${isA5 ? '13.5px' : '10.5px'};
+                    font-weight: 600;
+                    color: #1e293b;
+                    line-height: 1.3;
+                }
+                .qr-slip-card .slip-qr-tip {
+                    margin-top: ${isA5 ? '4px' : '3px'};
+                    display: inline-block;
+                    background: #fef2f2;
+                    color: #b91c1c;
+                    border: 1.5px solid #fca5a5;
+                    border-radius: 8px;
+                    padding: ${isA5 ? '2.5px 7px' : '2px 5px'};
+                    font-size: ${isA5 ? '11.5px' : '9.5px'};
+                    font-weight: 700;
+                }
+                .qr-slip-card .slip-footer {
+                    text-align: center;
+                    font-size: ${isA5 ? '11px' : '9px'};
+                    font-weight: 600;
+                    color: #065f46;
+                    padding-top: 2px;
+                }
+            `;
+        }
+
+        function renderPatientQrPrintPreview() {
+            const host = document.getElementById('patientQrPrintPreviewHost');
+            const rec = records.find(r => r.id === currentQrPrintRecordId);
+            if (!host || !rec) return;
+
+            const shareUrl = buildPatientShareUrl(rec.id);
+            const slipHtml = buildPatientQrSlipMarkup(rec, shareUrl, currentQrPrintSize);
+            const slipCss = getPatientQrSlipStyles(currentQrPrintSize);
+
+            host.innerHTML = `<style>${slipCss}</style>${slipHtml}`;
+
+            const btnA5 = document.getElementById('printSizeBtn_A5');
+            const btnA6 = document.getElementById('printSizeBtn_A6');
+            const hintEl = document.getElementById('printSizeHintText');
+            const printLabelEl = document.getElementById('executePrintBtnLabel');
+            const isA5 = currentQrPrintSize === 'A5';
+
+            if (btnA5 && btnA6) {
+                btnA5.className = isA5
+                    ? 'py-2.5 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2'
+                    : 'py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2';
+                btnA6.className = !isA5
+                    ? 'py-2.5 px-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2'
+                    : 'py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2';
+            }
+            if (hintEl) {
+                hintEl.textContent = isA5
+                    ? 'แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นขนาด A5 แนวตั้ง (Portrait) และติ๊ก "กราฟิกพื้นหลัง (Background graphics)"'
+                    : 'แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นขนาด A6 แนวตั้ง (ประหยัดกระดาษ 1 แผ่น A4 พิมพ์ได้ 4 ใบ) และติ๊ก "กราฟิกพื้นหลัง"';
+            }
+            if (printLabelEl) {
+                printLabelEl.textContent = isA5 ? 'สั่งพิมพ์ใบ QR (A5 ตัวใหญ่พิเศษ)' : 'สั่งพิมพ์ใบ QR (A6 ประหยัดกระดาษ)';
+            }
+        }
+
+        function openPatientQrPrintPreview(sizeCode = 'A5') {
+            if (!currentQrRecordId) return;
+            currentQrPrintRecordId = currentQrRecordId;
+            currentQrPrintSize = sizeCode === 'A6' ? 'A6' : 'A5';
+            renderPatientQrPrintPreview();
+            document.getElementById('patientQrPrintModal')?.classList.remove('hidden');
+        }
+        window.openPatientQrPrintPreview = openPatientQrPrintPreview;
+
+        function selectPatientQrPrintSize(sizeCode) {
+            currentQrPrintSize = sizeCode === 'A6' ? 'A6' : 'A5';
+            renderPatientQrPrintPreview();
+        }
+        window.selectPatientQrPrintSize = selectPatientQrPrintSize;
+
+        function closePatientQrPrintModal() {
+            document.getElementById('patientQrPrintModal')?.classList.add('hidden');
+        }
+        window.closePatientQrPrintModal = closePatientQrPrintModal;
+
+        function buildStandaloneQrPrintDocument(rec, shareUrl, sizeCode = 'A5') {
+            const isA5 = sizeCode !== 'A6';
+            const slipHtml = buildPatientQrSlipMarkup(rec, shareUrl, sizeCode);
+            const slipCss = getPatientQrSlipStyles(sizeCode);
+            const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
+            const docTitle = `ใบ QR นาฬิกาอบสมุนไพร - ตู้ ${boothCode} (${isA5 ? 'A5' : 'A6'})`;
+
+            return `<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(docTitle)}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        @page {
+            size: ${isA5 ? 'A5 portrait' : 'A6 portrait'};
+            margin: ${isA5 ? '5mm' : '3.5mm'};
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #f1f5f9;
+            font-family: 'Sarabun', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .print-toolbar {
+            width: 100%;
+            max-width: ${isA5 ? '138mm' : '98mm'};
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        .print-toolbar button {
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-family: 'Kanit', 'Sarabun', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .btn-print-now {
+            flex: 1;
+            background: #059669;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+        }
+        .btn-close-win {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        ${slipCss}
+        @media print {
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            .print-toolbar {
+                display: none !important;
+            }
+            .qr-slip-card {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar">
+        <button type="button" class="btn-print-now" onclick="window.print()">🖨️ กดสั่งพิมพ์ (${isA5 ? 'A5 ตัวใหญ่พิเศษ' : 'A6 ประหยัดกระดาษ'})</button>
+        <button type="button" class="btn-close-win" onclick="window.close()">ปิด</button>
+    </div>
+    ${slipHtml}
+    <script>
+        (function () {
+            var printed = false;
+            function doPrint() {
+                if (printed) return;
+                printed = true;
+                try {
+                    window.focus();
+                    window.print();
+                } catch (e) {}
+            }
+            window.addEventListener('load', function () {
+                var img = document.querySelector('.slip-qr-img');
+                if (img && !img.complete) {
+                    img.addEventListener('load', function () { setTimeout(doPrint, 250); });
+                    img.addEventListener('error', function () { setTimeout(doPrint, 250); });
+                    setTimeout(doPrint, 1800);
+                } else {
+                    setTimeout(doPrint, 250);
+                }
+            });
+        })();
+    <\/script>
+</body>
+</html>`;
+        }
+
+        function executePatientQrPrint() {
+            const rec = records.find(r => r.id === currentQrPrintRecordId);
+            if (!rec) return;
+
+            const isA5 = currentQrPrintSize !== 'A6';
+            const shareUrl = buildPatientShareUrl(rec.id);
+            const slipHtml = buildPatientQrSlipMarkup(rec, shareUrl, currentQrPrintSize);
+            const slipCss = getPatientQrSlipStyles(currentQrPrintSize);
+
+            // Prepare current document print area as well (so Ctrl+P or fallback print always works)
+            const pageStyleEl = document.getElementById('dynamicQrPrintPageStyle');
+            if (pageStyleEl) {
+                pageStyleEl.textContent = `
+                    @page {
+                        size: ${isA5 ? 'A5 portrait' : 'A6 portrait'};
+                        margin: ${isA5 ? '5mm' : '3.5mm'};
+                    }
+                    ${slipCss}
+                `;
+            }
+            const printRoot = document.getElementById('qrPrintSheetRoot');
+            if (printRoot) {
+                printRoot.innerHTML = slipHtml;
+            }
+
+            // Method 1: Open a dedicated standalone print window synchronously (works on desktop, mobile & preview)
+            try {
+                const standaloneDoc = buildStandaloneQrPrintDocument(rec, shareUrl, currentQrPrintSize);
+                const printWin = window.open('', '_blank', 'width=840,height=960,scrollbars=yes');
+                if (printWin && printWin.document) {
+                    printWin.document.open();
+                    printWin.document.write(standaloneDoc);
+                    printWin.document.close();
+                    printWin.focus();
+                    return;
+                }
+            } catch (err) {
+                console.warn('Popup print window unavailable, falling back to direct print:', err);
+            }
+
+            // Method 2: Synchronous direct window.print() (preserves user gesture when popups are blocked)
+            try {
+                window.focus();
+                window.print();
+            } catch (err) {
+                console.warn('Direct print error:', err);
+                showToast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณากดปุ่ม "โหลดไฟล์พิมพ์" หรือกด Ctrl+P');
+            }
+        }
+        window.executePatientQrPrint = executePatientQrPrint;
+
+        function downloadPatientQrPrintFile() {
+            const rec = records.find(r => r.id === currentQrPrintRecordId);
+            if (!rec) return;
+
+            const shareUrl = buildPatientShareUrl(rec.id);
+            const standaloneDoc = buildStandaloneQrPrintDocument(rec, shareUrl, currentQrPrintSize);
+            const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
+            const fileName = `QR_ตู้${boothCode}_${currentQrPrintSize}.html`;
+
+            try {
+                const blob = new Blob([standaloneDoc], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast(`ดาวน์โหลดไฟล์ ${fileName} แล้ว เปิดไฟล์เพื่อสั่งพิมพ์ได้เลย`);
+            } catch (err) {
+                console.warn('Download print file failed:', err);
+                showToast('ไม่สามารถดาวน์โหลดไฟล์ได้ กรุณากด Ctrl+P เพื่อพิมพ์');
+            }
+        }
+        window.downloadPatientQrPrintFile = downloadPatientQrPrintFile;
+
         function enterPatientMode(recordId, apiUrl, previewMode = false) {
             isPatientModeActive = true;
             isPatientPreviewOnly = Boolean(previewMode);
@@ -7205,5 +8132,8 @@ function doGet(e) {
             syncWithGoogleSheet(false);
         };
     </script>
+
+    <!-- Dedicated Print Container (Shown only during @media print) -->
+    <div id="qrPrintSheetRoot" aria-hidden="true"></div>
 </body>
 </html>
