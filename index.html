@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>โปรแกรมบันทึกข้อมูลการอบสมุนไพร - กลุ่มงานการแพทย์แผนไทยและการแพทย์ทางเลือก โรงพยาบาลชัยนาทนเรนทร</title>
     <!-- Load Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -24,7 +25,7 @@
             position: fixed;
             inset: 0;
             z-index: -1;
-            background-image: url('https://lh3.googleusercontent.com/d/1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp'), url('00.jpe');
+            background-image: url('https://drive.google.com/thumbnail?id=1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp&sz=w1600'), url('https://lh3.googleusercontent.com/d/1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp=w1600'), url('00.jpe');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -143,8 +144,9 @@
         <!-- Compact Hero Banner Image from Google Drive (no zoom/stretch) -->
         <div class="relative w-full bg-emerald-950 flex justify-center items-center py-1.5 px-2">
             <img id="heroBannerImg"
-                src="https://lh3.googleusercontent.com/d/1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp"
-                onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = 'https://drive.google.com/uc?export=view&id=1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp'; } else if (this.dataset.fb === '1') { this.dataset.fb = '2'; this.src = '00.jpe'; } else { this.src = window.FALLBACK_HERBAL_BANNER_DATA_URI; }"
+                referrerpolicy="no-referrer"
+                src="https://drive.google.com/thumbnail?id=1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp&sz=w1600"
+                onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = 'https://lh3.googleusercontent.com/d/1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp=w1600'; } else if (this.dataset.fb === '1') { this.dataset.fb = '2'; this.src = '00.jpe'; } else { this.onerror = null; this.src = 'https://placehold.co/1200x320/064e3b/fef3c7?text=%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%81%E0%B8%81%E0%B8%A3%E0%B8%A1%E0%B8%9A%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%B6%E0%B8%81%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%AA%E0%B8%A1%E0%B8%B8%E0%B8%99%E0%B9%84%E0%B8%9E%E0%B8%A3'; }"
                 alt="โปรแกรมบันทึกข้อมูลการอบสมุนไพร กลุ่มงานการแพทย์แผนไทยและการแพทย์ทางเลือก โรงพยาบาลชัยนาทนเรนทร"
                 class="locked-hero-banner rounded-xl">
         </div>
@@ -1626,8 +1628,8 @@
             <div class="bg-gradient-to-b from-indigo-50/80 to-emerald-50/70 border border-indigo-200/80 rounded-2xl p-4 flex flex-col items-center text-center space-y-2.5">
                 <div class="bg-white p-3 rounded-2xl shadow-md border border-slate-200 inline-flex items-center justify-center">
                     <img id="patientQrImage" src="" alt="QR Code นาฬิกาคนไข้"
-                        class="w-48 h-48 sm:w-52 sm:h-52 rounded-xl object-contain"
-                        onerror="this.src='https://placehold.co/220x220/e2e8f0/334155?text=QR+Code'">
+                        referrerpolicy="no-referrer"
+                        class="w-48 h-48 sm:w-52 sm:h-52 rounded-xl object-contain">
                 </div>
                 <div id="patientQrBoothBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-sm">
                     ตู้อบ --
@@ -1985,9 +1987,10 @@
 
         const TARGET_SPREADSHEET_ID = '12X9rvvqApunSRi4n2RyMUSXpZyXP8XOB7nnLMwrQr8I';
         const DEFAULT_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxvUPMU0hVZyCFajpSYjBVEaM9E3pB7rhizakeYDuuEsMi9aeUnzxCqpwp_w7J52g/exec';
+        const DEFAULT_PUBLIC_APP_URL = 'https://ikapookka-beep.github.io/kapook-ob/';
         const DEFAULT_LINE_CHANNEL_TOKEN = 'xKYHZHtavKCosV6paONtW/CcZYjoKQ7zW5dxCOkJK1ga+eM3P6X/ukiqmvqYDgxaGGvvAeIewrG4wSCpdzCbU88Z8VQY8fmQ1YrFW7su0E4brkZecrJMhnKOGDmfOaIvXlWFvzjD8xQniWiF2UrTSQdB04t89/1O/w1cDnyilFU=';
         const DEFAULT_LINE_GROUP_ID = 'C855016345c712b54aab3f0a0fee0ea2c';
-        const DEFAULT_BANNER_IMAGE = 'https://lh3.googleusercontent.com/d/1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp';
+        const DEFAULT_BANNER_IMAGE = 'https://drive.google.com/thumbnail?id=1ZnVMZBPE72B4UxauqhjAIhMR6-qhFndp&sz=w1600';
         const DEFAULT_TEMPERATURE = '40 – 45 องศาเซลเซียส';
 
         window.FALLBACK_HERBAL_BANNER_DATA_URI =
@@ -6811,20 +6814,30 @@ function doGet(e) {
         function getSavedPublicAppBaseUrl() {
             try {
                 const saved = (localStorage.getItem(PUBLIC_APP_URL_KEY) || '').trim();
-                if (saved) return saved;
+                if (saved && (saved.startsWith('https://') || saved.startsWith('http://'))) {
+                    return saved.split('?')[0].split('#')[0];
+                }
             } catch (err) {}
             const href = String(window.location.href || '');
-            if (href.startsWith('http://') || href.startsWith('https://')) {
+            const isHostedPublic =
+                (href.startsWith('https://') || href.startsWith('http://')) &&
+                !href.includes('googleusercontent.com') &&
+                !href.includes('localhost') &&
+                !href.includes('127.0.0.1');
+            if (isHostedPublic) {
                 return href.split('?')[0].split('#')[0];
             }
-            return '';
+            return DEFAULT_PUBLIC_APP_URL;
         }
 
         function buildPatientShareUrl(recordId) {
-            const base = (document.getElementById('publicAppBaseUrlInput')?.value || getSavedPublicAppBaseUrl() || '').trim();
+            const inputBase = (document.getElementById('publicAppBaseUrlInput')?.value || '').trim();
+            const base = (inputBase || getSavedPublicAppBaseUrl() || DEFAULT_PUBLIC_APP_URL).trim();
             const apiUrl = getSheetWebAppUrl();
-            const query = `?mode=patient&id=${encodeURIComponent(recordId)}&api=${encodeURIComponent(apiUrl)}`;
-            if (!base) return query;
+            const needsCustomApi = Boolean(apiUrl && apiUrl !== DEFAULT_SHEET_WEBAPP_URL);
+            const query = needsCustomApi
+                ? `?mode=patient&id=${encodeURIComponent(recordId)}&api=${encodeURIComponent(apiUrl)}`
+                : `?mode=patient&id=${encodeURIComponent(recordId)}`;
             const cleanBase = base.split('?')[0].split('#')[0];
             return `${cleanBase}${query}`;
         }
@@ -6879,7 +6892,19 @@ function doGet(e) {
             const isPublicHttp = shareUrl.startsWith('https://') || shareUrl.startsWith('http://');
             if (warnEl) warnEl.classList.toggle('hidden', isPublicHttp);
             if (qrImg) {
-                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(shareUrl)}`;
+                const primaryQr = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&ecc=M&margin=10&data=${encodeURIComponent(shareUrl)}`;
+                const fallbackQr = `https://quickchart.io/qr?size=260&ecLevel=M&margin=2&text=${encodeURIComponent(shareUrl)}`;
+                qrImg.dataset.fb = '';
+                qrImg.onerror = function () {
+                    if (!this.dataset.fb) {
+                        this.dataset.fb = '1';
+                        this.src = fallbackQr;
+                    } else {
+                        this.onerror = null;
+                        this.src = 'https://placehold.co/240x240/e2e8f0/334155?text=QR+Code';
+                    }
+                };
+                qrImg.src = primaryQr;
             }
         }
 
@@ -6939,6 +6964,7 @@ function doGet(e) {
             const cleanEndTime = recWin ? recWin.steamEndTime : (normalizeTimeHM(rec.steamEndTime) || '--:--');
             const occ = getRecordOccupantCount(rec);
             const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=6&data=${encodeURIComponent(shareUrl)}`;
+            const qrFallbackUrl = `https://quickchart.io/qr?size=360&margin=2&text=${encodeURIComponent(shareUrl)}`;
             const cleanNote = stripSheetMetaFromNote(rec.note);
 
             const patientBlock = occ === 2
@@ -7012,7 +7038,10 @@ function doGet(e) {
                     <!-- Cute Large QR Code & Elderly Instructions -->
                     <div class="slip-qr-section">
                         <div class="slip-qr-frame">
-                            <img src="${escapeHtml(qrImgUrl)}" alt="QR Code นาฬิกาอบสมุนไพร" class="slip-qr-img">
+                            <img src="${escapeHtml(qrImgUrl)}"
+                                referrerpolicy="no-referrer"
+                                onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = '${escapeHtml(qrFallbackUrl)}'; } else { this.onerror = null; this.src = 'https://placehold.co/240x240/e2e8f0/334155?text=QR+Code'; }"
+                                alt="QR Code นาฬิกาอบสมุนไพร" class="slip-qr-img">
                         </div>
                         <div class="slip-qr-guide">
                             <div class="slip-qr-title">📱 สแกนดูนาฬิกาจับเวลา</div>
