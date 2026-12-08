@@ -820,6 +820,26 @@
                                 ตั้งค่า Token / Group ID
                             </button>
                         </div>
+
+                        <!-- Auto LINE Alert Options for Timer Round / Rest / Completion -->
+                        <div class="bg-emerald-50/80 border border-emerald-200/90 rounded-xl p-2.5 space-y-1.5">
+                            <div class="text-[11px] font-bold text-emerald-950 flex items-center gap-1.5">
+                                <i class="fa-solid fa-stopwatch text-emerald-600"></i>
+                                <span>แจ้งเตือนเข้ากลุ่ม LINE อัตโนมัติตามเวลานับถอยหลัง</span>
+                            </div>
+                            <label class="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer">
+                                <span>แจ้งเตือน LINE อัตโนมัติเมื่อ <strong>ครบรอบอบ / ครบเวลาพัก</strong></span>
+                                <input type="checkbox" id="autoLineRoundCheckbox" checked
+                                    onchange="handleTimerLineAlertPrefChange('round', this.checked)"
+                                    class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0">
+                            </label>
+                            <label class="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer">
+                                <span>แจ้งเตือน LINE อัตโนมัติเมื่อ <strong>อบเสร็จสิ้นครบทุกรอบ</strong></span>
+                                <input type="checkbox" id="autoLineFinishCheckbox" checked
+                                    onchange="handleTimerLineAlertPrefChange('finish', this.checked)"
+                                    class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0">
+                            </label>
+                        </div>
                     </div>
                 </form>
             </section>
@@ -1086,6 +1106,10 @@
             <div>
                 <h3 id="timerAlertTitle" class="font-heading text-xl font-bold text-slate-800">ครบเวลาอบสมุนไพรแล้ว!</h3>
                 <p id="timerAlertMessage" class="mt-1.5 text-sm text-slate-600 leading-relaxed"></p>
+                <div id="timerAlertAutoLineStatus" class="hidden mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold">
+                    <i class="fa-brands fa-line text-[#06C755] text-sm"></i>
+                    <span>ส่งแจ้งเตือนเข้ากลุ่ม LINE อัตโนมัติแล้ว</span>
+                </div>
             </div>
             <div class="flex flex-col gap-2 pt-2">
                 <div class="flex flex-col sm:flex-row gap-2">
@@ -1579,6 +1603,18 @@
                             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
                     </div>
                 </div>
+                <div class="pt-1.5 border-t border-emerald-200/80 space-y-1.5">
+                    <label class="flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium cursor-pointer">
+                        <span>แจ้งเตือน LINE อัตโนมัติเมื่อครบรอบอบ / ครบเวลาพัก</span>
+                        <input type="checkbox" id="modalAutoLineRoundCheckbox" checked
+                            class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                    </label>
+                    <label class="flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium cursor-pointer">
+                        <span>แจ้งเตือน LINE อัตโนมัติเมื่ออบเสร็จสิ้นครบทุกรอบ</span>
+                        <input type="checkbox" id="modalAutoLineFinishCheckbox" checked
+                            class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                    </label>
+                </div>
             </div>
 
             <div class="space-y-1.5">
@@ -1976,6 +2012,8 @@
         const LINE_TOKEN_KEY = 'herbal_steam_line_token_v1';
         const LINE_GROUP_ID_KEY = 'herbal_steam_line_group_id_v1';
         const LINE_AUTO_SEND_KEY = 'herbal_steam_line_auto_send_v1';
+        const LINE_AUTO_ROUND_ALERT_KEY = 'herbal_steam_line_auto_round_alert_v1';
+        const LINE_AUTO_FINISH_ALERT_KEY = 'herbal_steam_line_auto_finish_alert_v1';
         const SELECTED_BOOTH_KEY = 'herbal_steam_selected_booth_v1';
         const STAFF_LIST_KEY = 'herbal_steam_staff_list_v1';
         const SYSTEM_STAFF_RECORD_ID = '__SYSTEM_STAFF_LIST__';
@@ -5079,6 +5117,7 @@
 
             t.targetEndAt = targetEndAt;
             t.updatedAt = now;
+            const timerLinePrefs = getTimerLineAlertPrefs();
 
             return {
                 phase,
@@ -5091,6 +5130,8 @@
                 restRemainingSeconds: t.restRemainingSeconds,
                 targetEndAt,
                 allowPatientControl: t.allowPatientControl !== false,
+                autoLineOnRound: timerLinePrefs.notifyOnRound,
+                autoLineOnFinish: timerLinePrefs.notifyOnFinish,
                 updatedAt: now,
                 updatedBy
             };
@@ -5184,12 +5225,13 @@
             }
         }
 
-        function showTimerAlertModal(rec, roundNumber, totalRounds, mode = 'steam_done', restMins = 0) {
+        function showTimerAlertModal(rec, roundNumber, totalRounds, mode = 'steam_done', restMins = 0, autoLineSent = false) {
             const modal = document.getElementById('timerAlertModal');
             const cardEl = document.getElementById('timerAlertCard');
             const iconWrapEl = document.getElementById('timerAlertIconWrap');
             const titleEl = document.getElementById('timerAlertTitle');
             const msgEl = document.getElementById('timerAlertMessage');
+            const autoLineStatusEl = document.getElementById('timerAlertAutoLineStatus');
             const nextBtn = document.getElementById('nextRoundBtn');
             const nextBtnText = document.getElementById('nextRoundBtnText');
             const ackBtn = document.getElementById('timerAlertAckBtn');
@@ -5199,7 +5241,8 @@
             const patientName = getRecordDisplayNames(rec);
             const isRestDone = mode === 'rest_done';
             const isRestingAuto = mode === 'steam_done_resting';
-            const hasNext = isRestDone || roundNumber < totalRounds;
+            const isCompletedAll = mode === 'steam_completed' || (!isRestDone && roundNumber >= totalRounds);
+            const hasNext = isRestDone || (!isCompletedAll && roundNumber < totalRounds);
 
             lastCompletedAlertData = {
                 recordId: rec.id,
@@ -5210,6 +5253,10 @@
                 mode,
                 restMinutes: restMins
             };
+
+            if (autoLineStatusEl) {
+                autoLineStatusEl.classList.toggle('hidden', !autoLineSent);
+            }
 
             if (cardEl) {
                 cardEl.className = `bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-t-4 ${
@@ -5334,12 +5381,16 @@
                     playChimeSound(false);
                     if (t.currentRound < t.totalRounds && t.restSecondsPerRound > 0) {
                         // Automatically start the dedicated rest countdown timer
+                        const completedRoundNum = t.currentRound;
+                        const autoSent = sendAutoTimerLineNotification(rec, completedRoundNum, t.totalRounds, 'steam_done_resting', t.restMinutesPerRound, false);
                         t.restRemainingSeconds = t.restSecondsPerRound;
                         startRestTimerInterval(recordId, rec);
-                        showTimerAlertModal(rec, t.currentRound, t.totalRounds, 'steam_done_resting', t.restMinutesPerRound);
+                        showTimerAlertModal(rec, completedRoundNum, t.totalRounds, 'steam_done_resting', t.restMinutesPerRound, autoSent);
                     } else {
+                        const finishMode = t.currentRound >= t.totalRounds ? 'steam_completed' : 'steam_done';
+                        const autoSent = sendAutoTimerLineNotification(rec, t.currentRound, t.totalRounds, finishMode, t.restMinutesPerRound, false);
                         syncTimerStateToCloud(recordId, 'staff');
-                        showTimerAlertModal(rec, t.currentRound, t.totalRounds, 'steam_done', t.restMinutesPerRound);
+                        showTimerAlertModal(rec, t.currentRound, t.totalRounds, finishMode, t.restMinutesPerRound, autoSent);
                     }
                 } else {
                     updateTimerCardDOM(recordId);
@@ -5384,9 +5435,10 @@
                         t.remainingSeconds = t.secondsPerRound;
                         updateTimerCardDOM(recordId);
                     }
+                    const autoSent = sendAutoTimerLineNotification(rec, t.currentRound, t.totalRounds, 'rest_done', t.restMinutesPerRound, false);
                     syncTimerStateToCloud(recordId, 'staff');
                     playChimeSound(true);
-                    showTimerAlertModal(rec, t.currentRound, t.totalRounds, 'rest_done', t.restMinutesPerRound);
+                    showTimerAlertModal(rec, t.currentRound, t.totalRounds, 'rest_done', t.restMinutesPerRound, autoSent);
                 } else {
                     updateRestTimerCardDOM(recordId);
                 }
@@ -5575,6 +5627,155 @@
                     ? `กลุ่มเป้าหมาย: ${cfg.groupId}`
                     : 'ยังไม่ได้ตั้งค่า LINE Group ID';
             }
+            syncTimerLineAlertCheckboxes();
+        }
+
+        function getTimerLineAlertPrefs() {
+            try {
+                const roundRaw = localStorage.getItem(LINE_AUTO_ROUND_ALERT_KEY);
+                const finishRaw = localStorage.getItem(LINE_AUTO_FINISH_ALERT_KEY);
+                return {
+                    notifyOnRound: roundRaw === null ? true : roundRaw === 'true',
+                    notifyOnFinish: finishRaw === null ? true : finishRaw === 'true'
+                };
+            } catch (err) {
+                return { notifyOnRound: true, notifyOnFinish: true };
+            }
+        }
+
+        function syncTimerLineAlertCheckboxes() {
+            const prefs = getTimerLineAlertPrefs();
+            const formRound = document.getElementById('autoLineRoundCheckbox');
+            const formFinish = document.getElementById('autoLineFinishCheckbox');
+            const modalRound = document.getElementById('modalAutoLineRoundCheckbox');
+            const modalFinish = document.getElementById('modalAutoLineFinishCheckbox');
+            if (formRound) formRound.checked = prefs.notifyOnRound;
+            if (formFinish) formFinish.checked = prefs.notifyOnFinish;
+            if (modalRound) modalRound.checked = prefs.notifyOnRound;
+            if (modalFinish) modalFinish.checked = prefs.notifyOnFinish;
+        }
+
+        function handleTimerLineAlertPrefChange(type, checked) {
+            try {
+                if (type === 'round') {
+                    localStorage.setItem(LINE_AUTO_ROUND_ALERT_KEY, checked ? 'true' : 'false');
+                } else if (type === 'finish') {
+                    localStorage.setItem(LINE_AUTO_FINISH_ALERT_KEY, checked ? 'true' : 'false');
+                }
+            } catch (err) {
+                console.warn('Save timer LINE alert pref failed:', err);
+            }
+            syncTimerLineAlertCheckboxes();
+            if (type === 'round') {
+                showToast(checked ? 'เปิดแจ้งเตือน LINE อัตโนมัติเมื่อครบรอบ/เวลาพักแล้ว' : 'ปิดแจ้งเตือน LINE อัตโนมัติระหว่างรอบแล้ว');
+            } else {
+                showToast(checked ? 'เปิดแจ้งเตือน LINE อัตโนมัติเมื่ออบเสร็จสิ้นแล้ว' : 'ปิดแจ้งเตือน LINE อัตโนมัติเมื่ออบเสร็จสิ้นแล้ว');
+            }
+        }
+        window.handleTimerLineAlertPrefChange = handleTimerLineAlertPrefChange;
+
+        function buildTimerAutoLineMessage(rec, roundNumber, totalRounds, mode, restMins) {
+            const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
+            const patientName = getRecordDisplayNames(rec);
+            const nowHM = getCurrentTimeHM();
+            let lines = [];
+
+            if (mode === 'steam_completed') {
+                lines = [
+                    `🏁 แจ้งเตือนอบสมุนไพรเสร็จสิ้นแล้ว! (อัตโนมัติ)`,
+                    `🚪 ตู้อบ: ${boothCode}`,
+                    `👤 ผู้รับบริการ: ${patientName}`,
+                    `✅ อบสมุนไพรครบทั้ง ${totalRounds} รอบเรียบร้อยแล้ว`,
+                    `🕒 เวลาเสร็จสิ้น: ${nowHM} น.`
+                ];
+            } else if (mode === 'rest_done') {
+                lines = [
+                    `🔔 แจ้งเตือนครบเวลาพักแล้ว! (อัตโนมัติ)`,
+                    `🚪 ตู้อบ: ${boothCode}`,
+                    `👤 ผู้รับบริการ: ${patientName}`,
+                    `✅ พักครบ ${restMins} นาทีแล้ว พร้อมเข้าอบรอบที่ ${roundNumber}/${totalRounds}`,
+                    `🕒 เวลา: ${nowHM} น.`
+                ];
+            } else if (mode === 'steam_done_resting') {
+                lines = [
+                    `⏰ แจ้งเตือนครบเวลาอบสมุนไพร รอบที่ ${roundNumber}/${totalRounds} (อัตโนมัติ)`,
+                    `🚪 ตู้อบ: ${boothCode}`,
+                    `👤 ผู้รับบริการ: ${patientName}`,
+                    `☕ เริ่มนับเวลาพัก ${restMins} นาทีอัตโนมัติ`,
+                    `🕒 เวลา: ${nowHM} น.`
+                ];
+            } else {
+                lines = [
+                    `⏰ แจ้งเตือนครบเวลาอบสมุนไพร รอบที่ ${roundNumber}/${totalRounds} (อัตโนมัติ)`,
+                    `🚪 ตู้อบ: ${boothCode}`,
+                    `👤 ผู้รับบริการ: ${patientName}`,
+                    `✅ ครบเวลาอบรอบที่ ${roundNumber}/${totalRounds} แล้ว`,
+                    `🕒 เวลา: ${nowHM} น.`
+                ];
+            }
+
+            if (rec.responsiblePerson) {
+                lines.push(`👩‍⚕️ ผู้รับผิดชอบ: ${rec.responsiblePerson}`);
+            }
+            return lines.join('\n');
+        }
+
+        function sendAutoTimerLineNotification(rec, roundNumber, totalRounds, mode, restMins = 0, isFromPatient = false) {
+            if (!rec) return false;
+            const isFinish = mode === 'steam_completed';
+
+            if (isFromPatient) {
+                const st = getNormalizedPatientTimerState(rec);
+                if (isFinish && !st.autoLineOnFinish) return false;
+                if (!isFinish && !st.autoLineOnRound) return false;
+            } else {
+                const prefs = getTimerLineAlertPrefs();
+                if (isFinish && !prefs.notifyOnFinish) return false;
+                if (!isFinish && !prefs.notifyOnRound) return false;
+            }
+
+            const url = isFromPatient ? (patientModeApiUrl || getSheetWebAppUrl()) : getSheetWebAppUrl();
+            if (!url) return false;
+
+            const msg = buildTimerAutoLineMessage(rec, roundNumber, totalRounds, mode, restMins);
+            let payloadObj;
+
+            if (isFromPatient) {
+                payloadObj = {
+                    action: 'patientAlert',
+                    recordId: rec.id || patientModeRecordId,
+                    lineMessage: msg
+                };
+            } else {
+                const lineCfg = getLineConfig();
+                if (!lineCfg.token || !lineCfg.groupId) return false;
+                payloadObj = {
+                    action: 'lineNotifyOnly',
+                    lineToken: lineCfg.token,
+                    lineGroupId: lineCfg.groupId,
+                    lineMessage: msg
+                };
+            }
+
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payloadObj)
+            }).catch(() => {
+                const sep = url.includes('?') ? '&' : '?';
+                fetch(`${url}${sep}payload=${encodeURIComponent(JSON.stringify(payloadObj))}`, {
+                    method: 'GET',
+                    mode: 'no-cors'
+                }).catch(() => {});
+            });
+
+            if (!isFromPatient) {
+                showToast(isFinish
+                    ? 'ส่งแจ้งเตือน "อบเสร็จสิ้น" เข้ากลุ่ม LINE อัตโนมัติแล้ว'
+                    : 'ส่งแจ้งเตือนครบรอบ/เวลาพัก เข้ากลุ่ม LINE อัตโนมัติแล้ว');
+            }
+            return true;
         }
 
         function toggleLineAutoNotifyMaster() {
@@ -6703,6 +6904,8 @@ function doGet(e) {
             const tokenVal = (document.getElementById('lineChannelTokenInput')?.value || '').trim();
             const groupVal = (document.getElementById('lineGroupIdInput')?.value || '').trim();
             const modalAutoChecked = Boolean(document.getElementById('modalLineAutoRadio')?.checked);
+            const modalRoundChecked = Boolean(document.getElementById('modalAutoLineRoundCheckbox')?.checked);
+            const modalFinishChecked = Boolean(document.getElementById('modalAutoLineFinishCheckbox')?.checked);
 
             try {
                 if (urlVal) localStorage.setItem(SHEET_URL_KEY, urlVal);
@@ -6714,6 +6917,8 @@ function doGet(e) {
                 localStorage.setItem(LINE_TOKEN_KEY, tokenVal);
                 localStorage.setItem(LINE_GROUP_ID_KEY, groupVal);
                 localStorage.setItem(LINE_AUTO_SEND_KEY, modalAutoChecked ? 'auto' : 'none');
+                localStorage.setItem(LINE_AUTO_ROUND_ALERT_KEY, modalRoundChecked ? 'true' : 'false');
+                localStorage.setItem(LINE_AUTO_FINISH_ALERT_KEY, modalFinishChecked ? 'true' : 'false');
             } catch (err) {
                 console.warn('Save sheet config failed:', err);
             }
@@ -6811,20 +7016,29 @@ function doGet(e) {
         }
 
         // ==================== PATIENT QR CODE & MOBILE TIMER MODE ====================
+        function isInvalidPublicQrBaseUrl(url) {
+            const u = String(url || '').trim().toLowerCase();
+            if (!u || !(u.startsWith('https://') || u.startsWith('http://'))) return true;
+            return (
+                u.includes('googleusercontent.com') ||
+                u.includes('atari-embeds') ||
+                u.includes('localhost') ||
+                u.includes('127.0.0.1') ||
+                u.includes('file://')
+            );
+        }
+
         function getSavedPublicAppBaseUrl() {
             try {
                 const saved = (localStorage.getItem(PUBLIC_APP_URL_KEY) || '').trim();
-                if (saved && (saved.startsWith('https://') || saved.startsWith('http://'))) {
+                if (!isInvalidPublicQrBaseUrl(saved)) {
                     return saved.split('?')[0].split('#')[0];
+                } else if (saved) {
+                    localStorage.removeItem(PUBLIC_APP_URL_KEY);
                 }
             } catch (err) {}
             const href = String(window.location.href || '');
-            const isHostedPublic =
-                (href.startsWith('https://') || href.startsWith('http://')) &&
-                !href.includes('googleusercontent.com') &&
-                !href.includes('localhost') &&
-                !href.includes('127.0.0.1');
-            if (isHostedPublic) {
+            if (!isInvalidPublicQrBaseUrl(href)) {
                 return href.split('?')[0].split('#')[0];
             }
             return DEFAULT_PUBLIC_APP_URL;
@@ -6832,13 +7046,15 @@ function doGet(e) {
 
         function buildPatientShareUrl(recordId) {
             const inputBase = (document.getElementById('publicAppBaseUrlInput')?.value || '').trim();
-            const base = (inputBase || getSavedPublicAppBaseUrl() || DEFAULT_PUBLIC_APP_URL).trim();
+            const safeBase = !isInvalidPublicQrBaseUrl(inputBase)
+                ? inputBase
+                : getSavedPublicAppBaseUrl();
             const apiUrl = getSheetWebAppUrl();
             const needsCustomApi = Boolean(apiUrl && apiUrl !== DEFAULT_SHEET_WEBAPP_URL);
             const query = needsCustomApi
                 ? `?mode=patient&id=${encodeURIComponent(recordId)}&api=${encodeURIComponent(apiUrl)}`
                 : `?mode=patient&id=${encodeURIComponent(recordId)}`;
-            const cleanBase = base.split('?')[0].split('#')[0];
+            const cleanBase = safeBase.split('?')[0].split('#')[0];
             return `${cleanBase}${query}`;
         }
 
@@ -6889,11 +7105,11 @@ function doGet(e) {
             const warnEl = document.getElementById('publicAppUrlWarning');
 
             if (urlOut) urlOut.value = shareUrl;
-            const isPublicHttp = shareUrl.startsWith('https://') || shareUrl.startsWith('http://');
+            const isPublicHttp = !isInvalidPublicQrBaseUrl(shareUrl);
             if (warnEl) warnEl.classList.toggle('hidden', isPublicHttp);
             if (qrImg) {
-                const primaryQr = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&ecc=M&margin=10&data=${encodeURIComponent(shareUrl)}`;
-                const fallbackQr = `https://quickchart.io/qr?size=260&ecLevel=M&margin=2&text=${encodeURIComponent(shareUrl)}`;
+                const primaryQr = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&ecc=M&margin=16&bgcolor=ffffff&color=000000&data=${encodeURIComponent(shareUrl)}`;
+                const fallbackQr = `https://quickchart.io/qr?size=280&ecLevel=M&margin=4&text=${encodeURIComponent(shareUrl)}`;
                 qrImg.dataset.fb = '';
                 qrImg.onerror = function () {
                     if (!this.dataset.fb) {
@@ -7682,20 +7898,74 @@ function doGet(e) {
         window.stopPatientContinuousAlarm = stopPatientContinuousAlarm;
 
         function getNormalizedPatientTimerState(rec) {
-            const spec = parseDurationSpec(rec.duration, rec.restMinutes);
-            const raw = (rec && rec.timerState && typeof rec.timerState === 'object') ? rec.timerState : {};
+            const parsed = parseDurationSpec(rec.duration, rec.restMinutes);
+            const raw = (rec.timerState && typeof rec.timerState === 'object') ? rec.timerState : {};
+            const secondsPerRound = Number(raw.secondsPerRound) > 0 ? Number(raw.secondsPerRound) : parsed.secondsPerRound;
+            const restMinutesPerRound = raw.restMinutesPerRound !== undefined && raw.restMinutesPerRound !== null
+                ? Math.max(0, Number(raw.restMinutesPerRound) || 0)
+                : parsed.restMinutesPerRound;
+            const restSecondsPerRound = raw.restSecondsPerRound !== undefined && raw.restSecondsPerRound !== null && Number(raw.restSecondsPerRound) >= 0
+                ? Number(raw.restSecondsPerRound)
+                : restMinutesPerRound * 60;
+            const totalRounds = Number(raw.totalRounds) > 0 ? Number(raw.totalRounds) : parsed.totalRounds;
+            const currentRound = Math.min(totalRounds, Math.max(1, Number(raw.currentRound) || 1));
+            const phase = raw.phase || 'waiting';
+            const remainingSeconds = raw.remainingSeconds !== undefined && raw.remainingSeconds !== null
+                ? Math.max(0, Number(raw.remainingSeconds) || 0)
+                : secondsPerRound;
+            const restRemainingSeconds = raw.restRemainingSeconds !== undefined && raw.restRemainingSeconds !== null
+                ? Math.max(0, Number(raw.restRemainingSeconds) || 0)
+                : restSecondsPerRound;
+            const targetEndAt = Number(raw.targetEndAt) || 0;
+            const allowPatientControl = raw.allowPatientControl !== false;
+            const autoLineOnRound = raw.autoLineOnRound !== false;
+            const autoLineOnFinish = raw.autoLineOnFinish !== false;
             return {
-                phase: raw.phase || 'waiting',
-                currentRound: Math.max(1, Number(raw.currentRound) || 1),
-                totalRounds: Math.max(1, Number(raw.totalRounds) || spec.totalRounds),
-                secondsPerRound: Math.max(60, Number(raw.secondsPerRound) || spec.secondsPerRound),
-                restMinutesPerRound: Number.isFinite(Number(raw.restMinutesPerRound)) ? Number(raw.restMinutesPerRound) : spec.restMinutesPerRound,
-                restSecondsPerRound: Number.isFinite(Number(raw.restSecondsPerRound)) ? Number(raw.restSecondsPerRound) : spec.restMinutesPerRound * 60,
-                remainingSeconds: Number.isFinite(Number(raw.remainingSeconds)) ? Math.max(0, Number(raw.remainingSeconds)) : spec.secondsPerRound,
-                restRemainingSeconds: Number.isFinite(Number(raw.restRemainingSeconds)) ? Math.max(0, Number(raw.restRemainingSeconds)) : spec.restMinutesPerRound * 60,
-                targetEndAt: Number(raw.targetEndAt) || 0,
-                allowPatientControl: raw.allowPatientControl !== false,
+                phase,
+                currentRound,
+                totalRounds,
+                secondsPerRound,
+                restMinutesPerRound,
+                restSecondsPerRound,
+                remainingSeconds,
+                restRemainingSeconds,
+                targetEndAt,
+                allowPatientControl,
+                autoLineOnRound,
+                autoLineOnFinish,
                 updatedAt: Number(raw.updatedAt) || 0
+            };
+        }
+
+        function parsePatientRecordFromCloudRow(r) {
+            if (!r) return null;
+            const sheetMeta = parseSheetMetaFromNote(r.note);
+            const cleanDate = normalizeThaiDateBE((sheetMeta && sheetMeta.dateBE) || r.dateBE || getCurrentThaiDateBE());
+            const cleanTime = normalizeTimeHM((sheetMeta && sheetMeta.time) || r.time || '00:00');
+            const resolvedBooth = normalizeBoothCode((sheetMeta && sheetMeta.booth) || r.booth || '01') || '01';
+            const p2Name = (sheetMeta && sheetMeta.patientName2) || String(r.patientName2 || '');
+            const resolvedOcc = ((sheetMeta && sheetMeta.occupancy === 2) || Number(r.occupancy) === 2 || Boolean(p2Name.trim())) ? 2 : 1;
+            const durSpec = parseDurationSpec(
+                String(r.duration || '10 นาที 3 รอบ'),
+                sheetMeta && sheetMeta.restMinutes !== null ? sheetMeta.restMinutes : r.restMinutes
+            );
+            return {
+                id: String(r.id || ''),
+                dateBE: cleanDate,
+                time: cleanTime,
+                booth: resolvedBooth,
+                boilerOpenTime: normalizeTimeHM((sheetMeta && sheetMeta.boilerOpenTime) || r.boilerOpenTime) || '',
+                steamEndTime: (sheetMeta && sheetMeta.steamEndTime) || String(r.steamEndTime || ''),
+                restMinutes: durSpec.restMinutesPerRound,
+                boothStatus: (sheetMeta && sheetMeta.boothStatus) || String(r.boothStatus || ''),
+                occupancy: resolvedOcc,
+                patientName: String(r.patientName || ''),
+                patientName2: p2Name,
+                duration: String(r.duration || `${durSpec.minutesPerRound} นาที ${durSpec.totalRounds} รอบ (พัก ${durSpec.restMinutesPerRound} น./รอบ)`),
+                temperature: String(r.temperature || DEFAULT_TEMPERATURE),
+                responsiblePerson: (sheetMeta && sheetMeta.responsiblePerson) || String(r.responsiblePerson || ''),
+                updatedAt: Number(r.updatedAt) || Date.now(),
+                timerState: r.timerState || null
             };
         }
 
@@ -7709,8 +7979,15 @@ function doGet(e) {
                 .then(res => res.json())
                 .then(data => {
                     const syncEl = document.getElementById('ptSyncStatusText');
+                    let incoming = null;
                     if (data && data.ok && data.record) {
-                        const incoming = data.record;
+                        incoming = parsePatientRecordFromCloudRow(data.record);
+                    } else if (data && data.ok && Array.isArray(data.records)) {
+                        const found = data.records.find(r => String(r.id || '').trim() === patientModeRecordId);
+                        if (found) incoming = parsePatientRecordFromCloudRow(found);
+                    }
+
+                    if (incoming) {
                         const localTimerUpdated = Number(patientModeRecord?.timerState?.updatedAt) || 0;
                         const incomingTimerUpdated = Number(incoming?.timerState?.updatedAt) || 0;
                         if (patientModeRecord && localTimerUpdated > incomingTimerUpdated && Date.now() - localTimerUpdated < 5000) {
@@ -7781,6 +8058,7 @@ function doGet(e) {
                             st.phase = 'resting';
                             st.restRemainingSeconds = st.restSecondsPerRound;
                             st.targetEndAt = Date.now() + st.restSecondsPerRound * 1000;
+                            sendAutoTimerLineNotification(patientModeRecord, completedRoundNum, st.totalRounds, 'steam_done_resting', st.restMinutesPerRound, true);
                             startPatientContinuousAlarm(
                                 `ครบเวลาอบรอบที่ ${completedRoundNum}/${st.totalRounds} แล้ว!`,
                                 `กรุณาออกจากตู้อบเพื่อพัก ${st.restMinutesPerRound} นาที ระบบเริ่มนับเวลาพักให้แล้ว กดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน`,
@@ -7789,6 +8067,7 @@ function doGet(e) {
                         } else {
                             st.phase = 'completed';
                             st.targetEndAt = 0;
+                            sendAutoTimerLineNotification(patientModeRecord, st.totalRounds, st.totalRounds, 'steam_completed', st.restMinutesPerRound, true);
                             startPatientContinuousAlarm(
                                 'อบสมุนไพรครบทุกรอบแล้ว!',
                                 `ท่านอบสมุนไพรครบทั้ง ${st.totalRounds} รอบเรียบร้อยแล้ว กรุณากดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน`,
@@ -7814,6 +8093,7 @@ function doGet(e) {
                             st.remainingSeconds = st.secondsPerRound;
                             st.restRemainingSeconds = st.restSecondsPerRound;
                             st.targetEndAt = 0;
+                            sendAutoTimerLineNotification(patientModeRecord, st.currentRound, st.totalRounds, 'rest_done', st.restMinutesPerRound, true);
                             startPatientContinuousAlarm(
                                 'ครบเวลาพักแล้ว! เข้าอบรอบถัดไป',
                                 `พักครบ ${st.restMinutesPerRound} นาทีแล้ว พร้อมเข้าอบสมุนไพรรอบที่ ${st.currentRound}/${st.totalRounds} กรุณากดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน`,
@@ -7822,6 +8102,7 @@ function doGet(e) {
                         } else {
                             st.phase = 'completed';
                             st.targetEndAt = 0;
+                            sendAutoTimerLineNotification(patientModeRecord, st.totalRounds, st.totalRounds, 'steam_completed', st.restMinutesPerRound, true);
                             startPatientContinuousAlarm(
                                 'เสร็จสิ้นการอบสมุนไพรแล้ว!',
                                 'ครบเวลาพักและจบโปรแกรมการอบสมุนไพรแล้ว กรุณากดปุ่มด้านล่างเพื่อหยุดเสียงแจ้งเตือน',
