@@ -126,11 +126,18 @@
             }
             #qrPrintSheetRoot .qr-slip-card {
                 box-shadow: none !important;
-                max-width: 100% !important;
-                width: 100% !important;
                 margin: 0 auto !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
+            }
+            #qrPrintSheetRoot .qr-a4-sheet {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: #ffffff !important;
             }
         }
     </style>
@@ -1424,57 +1431,17 @@
         </div>
     </div>
 
-    <!-- ==================== RESPONSIBLE STAFF MANAGER MODAL ==================== -->
-    <div id="staffManagerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 border-t-sky-600 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-user-nurse"></i>
-                    </span>
-                    <div>
-                        <h3 class="font-heading text-lg font-bold text-slate-800">จัดการรายชื่อผู้รับผิดชอบ</h3>
-                        <p class="text-xs text-slate-500">เพิ่ม แก้ไข หรือลบรายชื่อ และบันทึกซิงค์เข้าชีต "ผู้รับผิดชอบ" ใน Google Sheet</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeStaffManagerModal()"
-                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div id="staffManagerRowsContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-
-            <button type="button" onclick="addNewStaffRow()"
-                class="w-full py-2 px-3 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100 text-sky-800 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-plus"></i>
-                <span>เพิ่มรายชื่อผู้รับผิดชอบใหม่</span>
-            </button>
-
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeStaffManagerModal()"
-                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
-                    ยกเลิก
-                </button>
-                <button type="button" onclick="saveStaffManagerChanges()"
-                    class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow transition">
-                    บันทึกรายชื่อ
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- ==================== RECORD RESPONSIBLE STAFF PICKER MODAL ==================== -->
     <div id="recordStaffPickerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 border-t-sky-600 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">
+                    <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl shrink-0">
                         <i class="fa-solid fa-user-nurse"></i>
                     </span>
                     <div>
-                        <h3 class="font-heading text-lg font-bold text-slate-800">เลือกผู้รับผิดชอบ</h3>
-                        <p id="recordStaffPickerTargetInfo" class="text-xs text-slate-500">เลือกจากรายชื่อหรือกรอกชื่อผู้รับผิดชอบ แล้วกดยืนยัน</p>
+                        <h3 class="font-heading text-lg font-bold text-slate-800">เลือกผู้รับผิดชอบตู้อบ</h3>
+                        <p id="recordStaffPickerTargetInfo" class="text-xs text-slate-500">เลือกผู้รับผิดชอบดูแลรายการนี้</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeRecordStaffPickerModal()"
@@ -1483,47 +1450,77 @@
                 </button>
             </div>
 
-            <!-- Staff Quick Selection Buttons (No Numbering) -->
-            <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-sky-950">เลือกจากรายชื่อผู้รับผิดชอบ:</span>
-                    <button type="button" onclick="openStaffManagerModal()"
-                        class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition flex items-center gap-1">
-                        <i class="fa-solid fa-user-pen"></i>
-                        <span>แก้ไข/เพิ่มรายชื่อ</span>
-                    </button>
-                </div>
-                <div id="recordStaffPickerList" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
-            </div>
-
-            <!-- Manual Custom Input -->
-            <div class="pt-2 border-t border-slate-100 space-y-1.5">
-                <label for="recordStaffCustomInput" class="block text-xs font-semibold text-slate-700">
-                    หรือพิมพ์ชื่อผู้รับผิดชอบเอง:
-                </label>
-                <input type="text" id="recordStaffCustomInput" autocomplete="off"
-                    oninput="handleRecordStaffCustomInput(this.value)"
-                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmRecordResponsiblePerson(); }"
-                    placeholder="พิมพ์ชื่อผู้รับผิดชอบ..."
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-xs sm:text-sm bg-white">
-            </div>
-
-            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onclick="assignRecordResponsiblePerson('')"
-                    class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
-                    ล้างผู้รับผิดชอบ
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700">รายชื่อผู้รับผิดชอบ</span>
+                <button type="button" onclick="openStaffManagerModal()"
+                    class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">
+                    <i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไข/เพิ่มรายชื่อ
                 </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeRecordStaffPickerModal()"
-                        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
-                        ยกเลิก
-                    </button>
-                    <button type="button" id="confirmRecordStaffBtn" onclick="confirmRecordResponsiblePerson()"
-                        class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-check"></i>
-                        <span>ยืนยัน</span>
-                    </button>
+            </div>
+
+            <div id="recordStaffPickerList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+                <label for="recordStaffCustomInput" class="block text-xs font-semibold text-slate-700">หรือพิมพ์ชื่อผู้รับผิดชอบเอง</label>
+                <input type="text" id="recordStaffCustomInput"
+                    oninput="handleRecordStaffCustomInput(this.value)"
+                    placeholder="พิมพ์ชื่อผู้รับผิดชอบ..."
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-xs sm:text-sm bg-white">
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="assignRecordResponsiblePerson('')"
+                    class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                    ล้างชื่อ
+                </button>
+                <button type="button" onclick="closeRecordStaffPickerModal()"
+                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    ยกเลิก
+                </button>
+                <button type="button" onclick="confirmRecordResponsiblePerson()"
+                    class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow transition">
+                    บันทึกผู้รับผิดชอบ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STAFF LIST MANAGER MODAL ==================== -->
+    <div id="staffManagerModal" class="hidden fixed inset-0 z-[52] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 border-t-emerald-600 space-y-4 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-heading text-lg font-bold text-slate-800">จัดการรายชื่อผู้รับผิดชอบ</h3>
+                        <p class="text-xs text-slate-500">ซิงค์รายชื่อร่วมกันทุกอุปกรณ์ผ่าน Google Sheet</p>
+                    </div>
                 </div>
+                <button type="button" onclick="closeStaffManagerModal()"
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="staffManagerRowsContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+
+            <button type="button" onclick="addNewStaffRow()"
+                class="w-full py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มรายชื่อผู้รับผิดชอบ</span>
+            </button>
+
+            <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                <button type="button" onclick="closeStaffManagerModal()"
+                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    ยกเลิก
+                </button>
+                <button type="button" onclick="saveStaffManagerChanges()"
+                    class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition">
+                    บันทึกรายชื่อ
+                </button>
             </div>
         </div>
     </div>
@@ -1712,51 +1709,24 @@
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs bg-white">
                 <p id="publicAppUrlWarning" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
                     ตอนนี้เปิดจากโหมดพรีวิว/เครื่องส่วนตัว กรุณาวางลิงก์เว็บสาธารณะ (HTTPS) เพื่อให้มือถือคนไข้สแกนได้จริง หรือกดปุ่ม <strong>ทดลองเปิดหน้าจอคนไข้</strong> ด้านล่างเพื่อทดสอบทันที
-                </p>
-            </div>
-
-            <!-- Shareable Link Copy & Actions -->
-            <div class="space-y-2">
-                <div class="flex items-center gap-1.5">
-                    <input type="text" id="patientShareUrlOutput" readonly
-                        class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-700 outline-none">
-                    <button type="button" onclick="copyPatientQrLink()"
-                        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shrink-0">
-                        <i class="fa-regular fa-copy mr-1"></i>คัดลอก
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    <button type="button" onclick="launchPatientPreviewFromModal()"
-                        class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-mobile-screen-button"></i>
-                        <span>ทดลองเปิดหน้าจอคนไข้</span>
-                    </button>
-                    <button type="button" onclick="sendPatientQrLinkToLine()"
-                        class="w-full py-2.5 px-3 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-1.5">
-                        <i class="fa-brands fa-line text-base"></i>
-                        <span>ส่งลิงก์ผ่าน LINE</span>
-                    </button>
-                </div>
-
-                <!-- Print Personalized Elderly-Friendly QR Code Slip (A5 & A6) -->
+                <!-- Print Personalized Elderly-Friendly QR Code Slip (Paper-Saving A4 4-up / 5-up & A5) -->
                 <div class="pt-2.5 border-t border-slate-200 space-y-2">
                     <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
                         <span class="flex items-center gap-1.5">
                             <i class="fa-solid fa-print text-emerald-600"></i>
-                            <span>พิมพ์ใบ QR Code เฉพาะบุคคล (ตัวใหญ่สำหรับผู้สูงอายุ)</span>
+                            <span>พิมพ์ใบ QR Code เฉพาะบุคคล (จัดวางคุ้มค่ากระดาษ A4)</span>
                         </span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" onclick="openPatientQrPrintPreview('A5')"
-                            class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-file-lines"></i>
-                            <span>พิมพ์ A5 ตัวใหญ่พิเศษ</span>
-                        </button>
-                        <button type="button" onclick="openPatientQrPrintPreview('A6')"
+                        <button type="button" onclick="openPatientQrPrintPreview('A4_4')"
                             class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-note-sticky"></i>
-                            <span>พิมพ์ A6 ประหยัดกระดาษ</span>
+                            <i class="fa-solid fa-table-cells-large"></i>
+                            <span>1 แผ่น A4 ตัดได้ 4 ใบ</span>
+                        </button>
+                        <button type="button" onclick="openPatientQrPrintPreview('A4_5')"
+                            class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-bars-staggered"></i>
+                            <span>1 แผ่น A4 ตัดได้ 5 ใบ</span>
                         </button>
                     </div>
                 </div>
@@ -1764,17 +1734,17 @@
         </div>
     </div>
 
-    <!-- ==================== PRINT PREVIEW MODAL (ELDERLY-FRIENDLY QR SLIP A5 / A6) ==================== -->
+    <!-- ==================== PRINT PREVIEW MODAL (PAPER-SAVING A4 4-UP / 5-UP & A5) ==================== -->
     <div id="patientQrPrintModal" class="hidden fixed inset-0 z-[55] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border-t-4 border-t-amber-500 space-y-4 max-h-[94vh] flex flex-col">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border-t-4 border-t-amber-500 space-y-3.5 max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
                         <i class="fa-solid fa-print"></i>
                     </span>
                     <div>
-                        <h3 class="font-heading text-base sm:text-lg font-bold text-slate-800">ตัวอย่างใบ QR Code เฉพาะบุคคล</h3>
-                        <p class="text-xs text-slate-500">รูปแบบน่ารัก อ่านง่าย ตัวใหญ่ชัดเจนสำหรับผู้สูงอายุ</p>
+                        <h3 class="font-heading text-base sm:text-lg font-bold text-slate-800">ตัวอย่างใบ QR Code เฉพาะบุคคล (คุ้มค่ากระดาษ A4)</h3>
+                        <p class="text-xs text-slate-500">เลือกขนาดกะทัดรัด 1 แผ่น A4 ตัดได้ 4–5 ใบ พร้อมเส้นประรอยตัด</p>
                     </div>
                 </div>
                 <button type="button" onclick="closePatientQrPrintModal()"
@@ -1784,17 +1754,44 @@
             </div>
 
             <!-- Paper Size Selector Tabs -->
-            <div class="grid grid-cols-2 gap-2 shrink-0">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
+                <button type="button" id="printSizeBtn_A4_4" onclick="selectPatientQrPrintSize('A4_4')"
+                    class="py-2 px-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-table-cells-large text-emerald-600"></i>
+                    <span>A4 ตัด 4 ใบ (2×2)</span>
+                </button>
+                <button type="button" id="printSizeBtn_A4_5" onclick="selectPatientQrPrintSize('A4_5')"
+                    class="py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-bars-staggered text-amber-600"></i>
+                    <span>A4 ตัด 5 ใบ (แนวนอน)</span>
+                </button>
                 <button type="button" id="printSizeBtn_A5" onclick="selectPatientQrPrintSize('A5')"
-                    class="py-2.5 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-magnifying-glass-plus text-amber-600"></i>
-                    <span>A5 ตัวใหญ่พิเศษ (14.8×21 ซม.)</span>
+                    class="py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass-plus text-sky-600"></i>
+                    <span>A5 ตัวใหญ่พิเศษ</span>
                 </button>
-                <button type="button" id="printSizeBtn_A6" onclick="selectPatientQrPrintSize('A6')"
-                    class="py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-leaf text-emerald-600"></i>
-                    <span>A6 ประหยัดกระดาษ (10.5×14.8 ซม.)</span>
-                </button>
+            </div>
+
+            <!-- A4 Layout Fill Options (Shown for A4_4 and A4_5) -->
+            <div id="patientQrA4FillModeBar" class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                    <i class="fa-solid fa-scissors text-emerald-600"></i>
+                    <span>จัดวางบน A4:</span>
+                </span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="a4FillBtn_single" onclick="selectPatientQrA4FillMode('single')"
+                        class="px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-700 shadow-sm transition">
+                        พิมพ์ 1 ใบ (มุมบน)
+                    </button>
+                    <button type="button" id="a4FillBtn_batch_day" onclick="selectPatientQrA4FillMode('batch_day')"
+                        class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition">
+                        รวมคิววันเดียวกันเต็มแผ่น
+                    </button>
+                    <button type="button" id="a4FillBtn_repeat" onclick="selectPatientQrA4FillMode('repeat')"
+                        class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition">
+                        พิมพ์ซ้ำคนนี้เต็มแผ่น
+                    </button>
+                </div>
             </div>
 
             <!-- Live Slip Preview Container -->
@@ -1805,7 +1802,7 @@
             <!-- Print Action Buttons -->
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 border-t border-slate-100 shrink-0">
                 <span id="printSizeHintText" class="text-[11px] text-slate-500">
-                    แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นขนาดกระดาษ A5 แนวตั้ง (Portrait) และเปิดพิมพ์สีพื้นหลัง
+                    แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นกระดาษ A4 แนวตั้ง (Portrait) และติ๊ก "กราฟิกพื้นหลัง (Background graphics)"
                 </span>
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                     <button type="button" onclick="closePatientQrPrintModal()"
@@ -1821,7 +1818,7 @@
                     <button type="button" onclick="executePatientQrPrint()"
                         class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-heading font-bold shadow-lg transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-print"></i>
-                        <span id="executePrintBtnLabel">สั่งพิมพ์ใบ QR (A5)</span>
+                        <span id="executePrintBtnLabel">สั่งพิมพ์ใบ QR (A4 ตัด 4 ใบ)</span>
                     </button>
                 </div>
             </div>
@@ -2153,7 +2150,8 @@
         // Patient QR & Mobile Timer Mode State
         let currentQrRecordId = '';
         let currentQrPrintRecordId = '';
-        let currentQrPrintSize = 'A5'; // 'A5' | 'A6'
+        let currentQrPrintSize = 'A4_4'; // 'A4_4' (4/A4) | 'A4_5' (5/A4) | 'A5'
+        let currentQrA4FillMode = 'single'; // 'single' | 'batch_day' | 'repeat'
         let isPatientModeActive = false;
         let isPatientPreviewOnly = false;
         let patientModeRecordId = '';
@@ -6971,14 +6969,94 @@ function doGet(e) {
         }
         window.closeSheetConfigModal = closeSheetConfigModal;
 
+        function copyGoogleAppsScriptTemplate() {
+            copyTextFallback(getAppsScriptTemplate());
+            showToast('คัดลอกโค้ด Google Apps Script แล้ว');
+        }
+        window.copyGoogleAppsScriptTemplate = copyGoogleAppsScriptTemplate;
+
+        function testGoogleSheetConnection() {
+            const url = (document.getElementById('sheetWebAppUrlInput')?.value || '').trim() || getSheetWebAppUrl();
+            const diagEl = document.getElementById('sheetConnectionDiagText');
+            if (!url) {
+                if (diagEl) diagEl.textContent = 'กรุณากรอกลิงก์ Google Apps Script Web App URL ก่อนทดสอบ';
+                return;
+            }
+            if (diagEl) diagEl.textContent = 'กำลังทดสอบการเชื่อมต่อ Google Sheet...';
+            const sep = url.includes('?') ? '&' : '?';
+            fetch(`${url}${sep}_t=${Date.now()}`, { method: 'GET' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.ok) {
+                        const count = Array.isArray(data.records) ? data.records.length : 0;
+                        if (diagEl) diagEl.textContent = `✅ เชื่อมต่อ Google Sheet สำเร็จ! พบข้อมูล ${count} แถว`;
+                        showToast('เชื่อมต่อ Google Sheet สำเร็จ!');
+                    } else {
+                        if (diagEl) diagEl.textContent = '⚠️ เชื่อมต่อได้แต่ไม่ได้รับข้อมูล ok:true กรุณาตรวจโค้ด Apps Script';
+                    }
+                })
+                .catch(err => {
+                    if (diagEl) diagEl.textContent = `❌ เชื่อมต่อไม่สำเร็จ: ${err.message || err} (ตรวจสอบสิทธิ์ Web App เป็น Anyone)`;
+                });
+        }
+        window.testGoogleSheetConnection = testGoogleSheetConnection;
+
+        function testLineGroupNotification() {
+            const url = (document.getElementById('sheetWebAppUrlInput')?.value || '').trim() || getSheetWebAppUrl();
+            const token = (document.getElementById('lineChannelTokenInput')?.value || '').trim() || DEFAULT_LINE_CHANNEL_TOKEN;
+            const groupId = (document.getElementById('lineGroupIdInput')?.value || '').trim() || DEFAULT_LINE_GROUP_ID;
+            const diagEl = document.getElementById('lineConnectionDiagText');
+
+            if (diagEl) {
+                diagEl.className = 'text-[11px] rounded-xl px-3 py-2 border font-medium leading-relaxed bg-sky-50 border-sky-200 text-sky-900';
+                diagEl.textContent = '⏳ กำลังทดสอบส่งข้อความเข้ากลุ่ม LINE และตรวจสอบสถานะตอบกลับ...';
+            }
+
+            if (!url) {
+                if (diagEl) {
+                    diagEl.className = 'text-[11px] rounded-xl px-3 py-2 border font-medium leading-relaxed bg-rose-50 border-rose-200 text-rose-800';
+                    diagEl.textContent = '❌ ยังไม่มีลิงก์ Google Apps Script Web App URL';
+                }
+                return;
+            }
+
+            const testMsg = `🧪 ทดสอบการแจ้งเตือนจากระบบบันทึกการอบสมุนไพร\n📅 วันที่ ${getCurrentThaiDateBE()} เวลา ${getCurrentTimeHM()} น.\n✅ ระบบเชื่อมต่อกลุ่ม LINE OA "น้อง'อบ สมุนไพร" เรียบร้อยแล้ว`;
+            const payloadObj = {
+                action: 'lineNotifyOnly',
+                lineToken: token,
+                lineGroupId: groupId,
+                lineMessage: testMsg
+            };
+
+            sendAppsScriptRequestWithResponse(url, payloadObj).then(result => {
+                if (!diagEl) return;
+                if (result.readable && result.data && result.data.linePushResult) {
+                    const pushRes = result.data.linePushResult;
+                    const msg = formatLinePushErrorThai(pushRes);
+                    diagEl.className = pushRes.sent
+                        ? 'text-[11px] rounded-xl px-3 py-2 border font-medium leading-relaxed bg-emerald-100 border-emerald-300 text-emerald-900'
+                        : 'text-[11px] rounded-xl px-3 py-2 border font-medium leading-relaxed bg-rose-50 border-rose-300 text-rose-800';
+                    diagEl.textContent = pushRes.sent ? `✅ ${msg}` : msg;
+                    showToast(msg);
+                } else if (result.ok) {
+                    diagEl.className = 'text-[11px] rounded-xl px-3 py-2 border font-medium leading-relaxed bg-amber-50 border-amber-300 text-amber-900';
+                    diagEl.textContent = '⚠️ ส่งคำขอไปแล้วแต่เบราว์เซอร์ไม่ได้รับผลตอบกลับ JSON กรุณาเช็กในกลุ่ม LINE ว่ามีข้อความเข้าหรือไม่';
+                } else {
+                    diagEl.className = 'text-[11px] rounded-xl px-3 py-2 border font-medium leading-relaxed bg-rose-50 border-rose-300 text-rose-800';
+                    diagEl.textContent = `❌ ${result.error || 'เชื่อมต่อ Apps Script ไม่สำเร็จ'}`;
+                }
+            });
+        }
+        window.testLineGroupNotification = testLineGroupNotification;
+
         function saveSheetConfigAndSync() {
             const urlVal = (document.getElementById('sheetWebAppUrlInput')?.value || '').trim();
             const bgVal = (document.getElementById('sheetBackgroundImageUrlInput')?.value || '').trim();
             const tokenVal = (document.getElementById('lineChannelTokenInput')?.value || '').trim();
             const groupVal = (document.getElementById('lineGroupIdInput')?.value || '').trim();
             const modalAutoChecked = Boolean(document.getElementById('modalLineAutoRadio')?.checked);
-            const modalRoundChecked = Boolean(document.getElementById('modalAutoLineRoundCheckbox')?.checked);
-            const modalFinishChecked = Boolean(document.getElementById('modalAutoLineFinishCheckbox')?.checked);
+            const roundChecked = Boolean(document.getElementById('modalAutoLineRoundCheckbox')?.checked);
+            const finishChecked = Boolean(document.getElementById('modalAutoLineFinishCheckbox')?.checked);
 
             try {
                 if (urlVal) localStorage.setItem(SHEET_URL_KEY, urlVal);
@@ -6987,114 +7065,46 @@ function doGet(e) {
                 if (bgVal) localStorage.setItem(BG_IMAGE_URL_KEY, bgVal);
                 else localStorage.removeItem(BG_IMAGE_URL_KEY);
 
-                localStorage.setItem(LINE_TOKEN_KEY, tokenVal);
-                localStorage.setItem(LINE_GROUP_ID_KEY, groupVal);
+                if (tokenVal) localStorage.setItem(LINE_TOKEN_KEY, tokenVal);
+                else localStorage.removeItem(LINE_TOKEN_KEY);
+
+                if (groupVal) localStorage.setItem(LINE_GROUP_ID_KEY, groupVal);
+                else localStorage.removeItem(LINE_GROUP_ID_KEY);
+
                 localStorage.setItem(LINE_AUTO_SEND_KEY, modalAutoChecked ? 'auto' : 'none');
-                localStorage.setItem(LINE_AUTO_ROUND_ALERT_KEY, modalRoundChecked ? 'true' : 'false');
-                localStorage.setItem(LINE_AUTO_FINISH_ALERT_KEY, modalFinishChecked ? 'true' : 'false');
+                localStorage.setItem(LINE_AUTO_ROUND_ALERT_KEY, roundChecked ? 'true' : 'false');
+                localStorage.setItem(LINE_AUTO_FINISH_ALERT_KEY, finishChecked ? 'true' : 'false');
             } catch (err) {
-                console.warn('Save sheet config failed:', err);
+                console.warn('Save sheet/LINE config failed:', err);
             }
 
             applyBackgroundImage(bgVal);
             syncLineModeRadios();
             closeSheetConfigModal();
-            showToast('บันทึกการตั้งค่าเรียบร้อย กำลังซิงค์ข้อมูล...');
-            syncWithGoogleSheet(true, true);
+            showToast('บันทึกการตั้งค่า Google Sheet และ LINE แล้ว');
+            syncWithGoogleSheet(true);
         }
         window.saveSheetConfigAndSync = saveSheetConfigAndSync;
 
-        function testGoogleSheetConnection() {
-            const urlVal = (document.getElementById('sheetWebAppUrlInput')?.value || '').trim() || getSheetWebAppUrl();
-            const diagEl = document.getElementById('sheetConnectionDiagText');
-            if (!urlVal) {
-                if (diagEl) diagEl.textContent = 'กรุณากรอกลิงก์ Google Apps Script Web App URL ก่อนทดสอบ';
-                return;
-            }
-            if (diagEl) diagEl.textContent = 'กำลังทดสอบการเชื่อมต่อกับ Google Sheet...';
-
-            const sep = urlVal.includes('?') ? '&' : '?';
-            fetch(`${urlVal}${sep}_t=${Date.now()}`, { method: 'GET' })
-                .then(res => res.json())
-                .then(data => {
-                    if (data && data.ok) {
-                        const count = Array.isArray(data.records)
-                            ? data.records.filter(r => String(r.id || '') !== SYSTEM_STAFF_RECORD_ID).length
-                            : 0;
-                        if (diagEl) diagEl.textContent = `เชื่อมต่อสำเร็จ! พบข้อมูลในชีต ${count} รายการ`;
-                        showToast(`เชื่อมต่อ Google Sheet สำเร็จ (${count} รายการ)`);
-                    } else {
-                        if (diagEl) diagEl.textContent = 'เชื่อมต่อได้แต่รูปแบบข้อมูลไม่ถูกต้อง กรุณาตรวจสอบการ Deploy Web App';
-                    }
-                })
-                .catch(() => {
-                    if (diagEl) diagEl.textContent = 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบว่า Deploy เป็น "ทุกคน (Anyone)" และลิงก์ลงท้ายด้วย /exec';
-                });
-        }
-        window.testGoogleSheetConnection = testGoogleSheetConnection;
-
-        function testLineGroupNotification() {
-            const urlVal = (document.getElementById('sheetWebAppUrlInput')?.value || '').trim() || getSheetWebAppUrl();
-            const tokenVal = (document.getElementById('lineChannelTokenInput')?.value || '').trim() || DEFAULT_LINE_CHANNEL_TOKEN;
-            const groupVal = (document.getElementById('lineGroupIdInput')?.value || '').trim() || DEFAULT_LINE_GROUP_ID;
-            const diagEl = document.getElementById('lineConnectionDiagText');
-
-            if (diagEl) {
-                diagEl.className = 'text-[11px] rounded-xl px-3 py-2 border font-medium leading-relaxed bg-sky-50 border-sky-200 text-sky-900';
-                diagEl.textContent = 'กำลังทดสอบส่งข้อความเข้ากลุ่ม LINE และตรวจสอบผลตอบกลับจากเซิร์ฟเวอร์ LINE...';
-                diagEl.classList.remove('hidden');
-            }
-
-            const payloadObj = {
-                action: 'lineNotifyOnly',
-                lineToken: tokenVal,
-                lineGroupId: groupVal,
-                lineMessage: `✅ ทดสอบการเชื่อมต่อแจ้งเตือนเข้ากลุ่ม LINE สำเร็จ (${getCurrentThaiDateBE()} เวลา ${getCurrentTimeHM()} น.)`
-            };
-
-            sendAppsScriptRequestWithResponse(urlVal, payloadObj).then(result => {
-                if (!diagEl) return;
-                if (result.readable && result.data && result.data.linePushResult) {
-                    const pushRes = result.data.linePushResult;
-                    const msg = formatLinePushErrorThai(pushRes);
-                    diagEl.className = pushRes.sent
-                        ? 'text-[11px] rounded-xl px-3 py-2 border font-bold leading-relaxed bg-emerald-50 border-emerald-300 text-emerald-900'
-                        : 'text-[11px] rounded-xl px-3 py-2 border font-bold leading-relaxed bg-rose-50 border-rose-300 text-rose-800';
-                    diagEl.textContent = msg;
-                    showToast(msg);
-                } else if (result.readable && result.data && !result.data.linePushResult) {
-                    diagEl.className = 'text-[11px] rounded-xl px-3 py-2 border font-bold leading-relaxed bg-amber-50 border-amber-300 text-amber-900';
-                    diagEl.textContent = '⚠️ Apps Script ตอบกลับแต่ไม่มีผลลัพธ์ linePushResult กรุณาอัปเดตโค้ด Apps Script และ Deploy เวอร์ชันใหม่';
-                } else {
-                    diagEl.className = 'text-[11px] rounded-xl px-3 py-2 border font-bold leading-relaxed bg-rose-50 border-rose-300 text-rose-800';
-                    diagEl.textContent = result.error || '❌ ไม่สามารถติดต่อ Apps Script ได้ กรุณาตรวจสอบลิงก์ Web App URL และสิทธิ์การเข้าถึง (Anyone)';
-                }
-            });
-        }
-        window.testLineGroupNotification = testLineGroupNotification;
-
-        function copyGoogleAppsScriptTemplate() {
-            copyTextFallback(getAppsScriptTemplate());
-            showToast('คัดลอกโค้ด Google Apps Script แล้ว');
-        }
-        window.copyGoogleAppsScriptTemplate = copyGoogleAppsScriptTemplate;
-
         function initRealtimeSync() {
             try {
-                if ('BroadcastChannel' in window) {
-                    broadcastChannel = new BroadcastChannel('herbal_steam_chainat_sync');
+                if ('BroadcastChannel' in window && !broadcastChannel) {
+                    broadcastChannel = new BroadcastChannel('herbal_steam_chainat_sync_v2');
                     broadcastChannel.onmessage = (ev) => {
-                        if (ev && ev.data && ev.data.type === 'records_updated') {
+                        if (!ev || !ev.data) return;
+                        if (ev.data.type === 'records_updated') {
                             loadRecordsFromStorage();
                             updateTodayCount();
                             renderRecordsList();
                             refreshBoothAndTimeSlotUI();
-                        } else if (ev && ev.data && ev.data.type === 'staff_updated') {
+                        } else if (ev.data.type === 'staff_updated') {
                             loadStaffList();
                         }
                     };
                 }
-            } catch (err) {}
+            } catch (err) {
+                console.warn('BroadcastChannel init skipped:', err);
+            }
 
             window.addEventListener('storage', (ev) => {
                 if (ev.key === STORAGE_KEY) {
@@ -7107,122 +7117,105 @@ function doGet(e) {
                 }
             });
 
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !isPatientModeActive) {
+                    syncWithGoogleSheet(false);
+                }
+            });
+
             document.addEventListener('click', (ev) => {
                 const target = ev.target;
                 if (!target.closest('#thaiCalendarPopover') && !target.closest('[onclick*="toggleThaiCalendarPopover"]')) {
                     closeThaiCalendarPopover();
                 }
-                if (!target.closest('#searchRecordsInput') && !target.closest('#searchRecordsDropdown')) {
-                    document.getElementById('searchRecordsDropdown')?.classList.add('hidden');
-                }
-                if (!target.closest('[id^="lookupDropdown_"]') && !target.closest('input[oninput*="handlePatientFieldLookup"]')) {
+                if (!target.closest('[id^="lookupDropdown_"]') && !target.closest('[oninput*="handlePatientFieldLookup"]')) {
                     hideAllLookupDropdowns();
+                }
+                if (!target.closest('#searchRecordsDropdown') && !target.closest('#searchRecordsInput')) {
+                    document.getElementById('searchRecordsDropdown')?.classList.add('hidden');
                 }
             });
 
             if (realtimePollTimer) clearInterval(realtimePollTimer);
             realtimePollTimer = setInterval(() => {
-                if (!isPatientModeActive && !document.hidden) {
+                if (!document.hidden && !isPatientModeActive) {
                     syncWithGoogleSheet(false);
                 }
-            }, 12000);
+            }, 15000);
         }
 
-        // ==================== PATIENT QR CODE & MOBILE TIMER MODE ====================
-        function isInvalidPublicQrBaseUrl(url) {
-            const u = String(url || '').trim().toLowerCase();
-            if (!u || !(u.startsWith('https://') || u.startsWith('http://'))) return true;
+        // ==================== STAFF: PATIENT QR CODE & LINK BUILDER ====================
+        function isPreviewOrLocalUrl(rawUrl) {
+            const s = String(rawUrl || '').trim().toLowerCase();
+            if (!s) return true;
             return (
-                u.includes('googleusercontent.com') ||
-                u.includes('atari-embeds') ||
-                u.includes('localhost') ||
-                u.includes('127.0.0.1') ||
-                u.includes('file://')
+                s.startsWith('blob:') ||
+                s.startsWith('file:') ||
+                s.startsWith('about:') ||
+                s.includes('localhost') ||
+                s.includes('127.0.0.1') ||
+                s.includes('googleusercontent.com') ||
+                s.includes('atari-embeds') ||
+                s.includes('scf.usercontent.goog')
             );
         }
 
-        function getSavedPublicAppBaseUrl() {
+        function getPublicAppBaseUrl() {
             try {
                 const saved = (localStorage.getItem(PUBLIC_APP_URL_KEY) || '').trim();
-                if (!isInvalidPublicQrBaseUrl(saved)) {
-                    return saved.split('?')[0].split('#')[0];
-                } else if (saved) {
+                if (saved && /^https?:\/\//i.test(saved) && !isPreviewOrLocalUrl(saved)) {
+                    return saved.split('?')[0];
+                }
+                if (saved && isPreviewOrLocalUrl(saved)) {
                     localStorage.removeItem(PUBLIC_APP_URL_KEY);
                 }
             } catch (err) {}
-            const href = String(window.location.href || '');
-            if (!isInvalidPublicQrBaseUrl(href)) {
-                return href.split('?')[0].split('#')[0];
+
+            const currentHref = (window.location && window.location.href) ? window.location.href.split('?')[0].split('#')[0] : '';
+            if (currentHref && /^https?:\/\//i.test(currentHref) && !isPreviewOrLocalUrl(currentHref)) {
+                return currentHref;
             }
             return DEFAULT_PUBLIC_APP_URL;
         }
 
         function buildPatientShareUrl(recordId) {
-            const inputBase = (document.getElementById('publicAppBaseUrlInput')?.value || '').trim();
-            const safeBase = !isInvalidPublicQrBaseUrl(inputBase)
-                ? inputBase
-                : getSavedPublicAppBaseUrl();
-            const apiUrl = getSheetWebAppUrl();
-            const needsCustomApi = Boolean(apiUrl && apiUrl !== DEFAULT_SHEET_WEBAPP_URL);
-            const query = needsCustomApi
-                ? `?mode=patient&id=${encodeURIComponent(recordId)}&api=${encodeURIComponent(apiUrl)}`
-                : `?mode=patient&id=${encodeURIComponent(recordId)}`;
-            const cleanBase = safeBase.split('?')[0].split('#')[0];
-            return `${cleanBase}${query}`;
+            const base = getPublicAppBaseUrl();
+            const cleanBase = base.split('?')[0];
+            return `${cleanBase}?mode=patient&id=${encodeURIComponent(recordId)}`;
         }
-
-        function openPatientQrModal(recordId) {
-            const rec = records.find(r => r.id === recordId);
-            if (!rec) return;
-            currentQrRecordId = recordId;
-
-            const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
-            const labelEl = document.getElementById('patientQrTargetLabel');
-            const badgeEl = document.getElementById('patientQrBoothBadge');
-            const allowCb = document.getElementById('allowPatientControlToggle');
-            const baseInput = document.getElementById('publicAppBaseUrlInput');
-
-            if (labelEl) labelEl.textContent = `คุณ ${getRecordDisplayNames(rec)} · ${rec.duration || ''}`;
-            if (badgeEl) badgeEl.textContent = `ตู้อบ ${boothCode} · เข้าอบ ${normalizeTimeHM(rec.time)} น.`;
-
-            const t = getOrCreateTimerState(rec);
-            if (allowCb) allowCb.checked = t.allowPatientControl !== false;
-            if (baseInput) baseInput.value = getSavedPublicAppBaseUrl();
-
-            refreshPatientQrModalView();
-            document.getElementById('patientQrModal')?.classList.remove('hidden');
-        }
-        window.openPatientQrModal = openPatientQrModal;
-
-        function closePatientQrModal() {
-            document.getElementById('patientQrModal')?.classList.add('hidden');
-            currentQrRecordId = '';
-        }
-        window.closePatientQrModal = closePatientQrModal;
-
-        function handlePublicAppBaseUrlChange(val) {
-            try {
-                const clean = String(val || '').trim();
-                if (clean) localStorage.setItem(PUBLIC_APP_URL_KEY, clean);
-                else localStorage.removeItem(PUBLIC_APP_URL_KEY);
-            } catch (err) {}
-            refreshPatientQrModalView();
-        }
-        window.handlePublicAppBaseUrlChange = handlePublicAppBaseUrlChange;
 
         function refreshPatientQrModalView() {
             if (!currentQrRecordId) return;
-            const shareUrl = buildPatientShareUrl(currentQrRecordId);
-            const urlOut = document.getElementById('patientShareUrlOutput');
-            const qrImg = document.getElementById('patientQrImage');
-            const warnEl = document.getElementById('publicAppUrlWarning');
+            const rec = records.find(r => r.id === currentQrRecordId);
+            if (!rec) return;
 
-            if (urlOut) urlOut.value = shareUrl;
-            const isPublicHttp = !isInvalidPublicQrBaseUrl(shareUrl);
-            if (warnEl) warnEl.classList.toggle('hidden', isPublicHttp);
+            const shareUrl = buildPatientShareUrl(rec.id);
+            const qrImg = document.getElementById('patientQrImage');
+            const boothBadge = document.getElementById('patientQrBoothBadge');
+            const targetLabel = document.getElementById('patientQrTargetLabel');
+            const urlOutput = document.getElementById('patientShareUrlOutput');
+            const baseInput = document.getElementById('publicAppBaseUrlInput');
+            const warnEl = document.getElementById('publicAppUrlWarning');
+            const allowToggle = document.getElementById('allowPatientControlToggle');
+
+            const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
+            const cleanTime = normalizeTimeHM(rec.time) || '--:--';
+            if (targetLabel) targetLabel.textContent = `คุณ ${getRecordDisplayNames(rec)} · ${rec.duration || '10 นาที 3 รอบ'}`;
+            if (boothBadge) boothBadge.textContent = `ตู้อบ ${boothCode} · เข้าอบ ${cleanTime} น.`;
+            if (urlOutput) urlOutput.value = shareUrl;
+            if (baseInput && document.activeElement !== baseInput) {
+                baseInput.value = getPublicAppBaseUrl();
+            }
+            if (warnEl) {
+                warnEl.classList.toggle('hidden', !isPreviewOrLocalUrl(getPublicAppBaseUrl()));
+            }
+            if (allowToggle) {
+                const t = getOrCreateTimerState(rec);
+                allowToggle.checked = t.allowPatientControl !== false;
+            }
             if (qrImg) {
-                const primaryQr = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&ecc=M&margin=16&bgcolor=ffffff&color=000000&data=${encodeURIComponent(shareUrl)}`;
-                const fallbackQr = `https://quickchart.io/qr?size=280&ecLevel=M&margin=4&text=${encodeURIComponent(shareUrl)}`;
+                const primaryQr = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&ecc=M&margin=10&data=${encodeURIComponent(shareUrl)}`;
+                const fallbackQr = `https://quickchart.io/qr?size=320&ecLevel=M&margin=3&text=${encodeURIComponent(shareUrl)}`;
                 qrImg.dataset.fb = '';
                 qrImg.onerror = function () {
                     if (!this.dataset.fb) {
@@ -7237,54 +7230,98 @@ function doGet(e) {
             }
         }
 
-        function handleToggleAllowPatientControl(allowed) {
+        function openPatientQrModal(recordId) {
+            const rec = records.find(r => r.id === recordId);
+            if (!rec) return;
+            currentQrRecordId = recordId;
+            refreshPatientQrModalView();
+            document.getElementById('patientQrModal')?.classList.remove('hidden');
+        }
+        window.openPatientQrModal = openPatientQrModal;
+
+        function closePatientQrModal() {
+            document.getElementById('patientQrModal')?.classList.add('hidden');
+        }
+        window.closePatientQrModal = closePatientQrModal;
+
+        function handlePublicAppBaseUrlChange(val) {
+            const clean = String(val || '').trim();
+            try {
+                if (clean && /^https?:\/\//i.test(clean) && !isPreviewOrLocalUrl(clean)) {
+                    localStorage.setItem(PUBLIC_APP_URL_KEY, clean.split('?')[0]);
+                } else if (!clean) {
+                    localStorage.removeItem(PUBLIC_APP_URL_KEY);
+                }
+            } catch (err) {}
+            refreshPatientQrModalView();
+        }
+        window.handlePublicAppBaseUrlChange = handlePublicAppBaseUrlChange;
+
+        function handleToggleAllowPatientControl(checked) {
             if (!currentQrRecordId) return;
             const rec = records.find(r => r.id === currentQrRecordId);
             if (!rec) return;
             const t = getOrCreateTimerState(rec);
-            t.allowPatientControl = Boolean(allowed);
-            syncTimerStateToCloud(currentQrRecordId, 'staff');
-            showToast(allowed ? 'อนุญาตให้คนไข้กดจับเวลาเองได้แล้ว' : 'ล็อกปุ่มฝั่งคนไข้แล้ว (เจ้าหน้าที่ควบคุม)');
+            t.allowPatientControl = Boolean(checked);
+            syncTimerStateToCloud(rec.id, 'staff');
+            showToast(checked ? 'อนุญาตให้คนไข้กดเริ่ม/พักเวลาเองได้แล้ว' : 'ล็อกปุ่มฝั่งคนไข้แล้ว (เจ้าหน้าที่ควบคุมจากหน้านี้)');
         }
         window.handleToggleAllowPatientControl = handleToggleAllowPatientControl;
 
         function copyPatientQrLink() {
-            const urlVal = document.getElementById('patientShareUrlOutput')?.value || '';
-            if (!urlVal) return;
-            copyTextFallback(urlVal);
-            showToast('คัดลอกลิงก์นาฬิกาคนไข้แล้ว');
+            const out = document.getElementById('patientShareUrlOutput');
+            if (!out || !out.value) return;
+            copyTextFallback(out.value);
+            showToast('คัดลอกลิงก์นาฬิกาจับเวลาคนไข้แล้ว');
         }
         window.copyPatientQrLink = copyPatientQrLink;
+
+        function launchPatientPreviewFromModal() {
+            if (!currentQrRecordId) return;
+            const targetId = currentQrRecordId;
+            closePatientQrModal();
+            enterPatientMode(targetId, getSheetWebAppUrl(), true);
+        }
+        window.launchPatientPreviewFromModal = launchPatientPreviewFromModal;
 
         function sendPatientQrLinkToLine() {
             if (!currentQrRecordId) return;
             const rec = records.find(r => r.id === currentQrRecordId);
-            const shareUrl = document.getElementById('patientShareUrlOutput')?.value || '';
-            const boothCode = rec ? (normalizeBoothCode(rec.booth || '01') || '01') : '--';
+            if (!rec) return;
+            const shareUrl = buildPatientShareUrl(rec.id);
+            const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
             const msg = [
-                `🌿 นาฬิกาจับเวลาอบสมุนไพรส่วนตัว (รพ.ชัยนาทนเรนทร)`,
-                `🚪 ตู้อบ: ${boothCode}`,
-                `👤 ผู้รับบริการ: ${rec ? getRecordDisplayNames(rec) : '-'}`,
-                `⏱️ รอบการอบ: ${rec ? (rec.duration || '') : ''}`,
-                `📲 กดลิงก์เพื่อเปิดนาฬิกาจับเวลาบนมือถือ:`,
-                shareUrl
+                `📱 ลิงก์นาฬิกาจับเวลาอบสมุนไพรส่วนตัว`,
+                `🚪 ตู้อบ: ${boothCode} | 🕒 เข้าอบ ${normalizeTimeHM(rec.time)} น.`,
+                `👤 คุณ ${getRecordDisplayNames(rec)}`,
+                `⏳ ${rec.duration || '10 นาที 3 รอบ (พัก 5 น./รอบ)'}`,
+                `🔗 กดเปิดนาฬิกา: ${shareUrl}`
             ].join('\n');
             closePatientQrModal();
             openLineShareModal(msg, { showSummaryFilters: false });
         }
         window.sendPatientQrLinkToLine = sendPatientQrLinkToLine;
 
-        function launchPatientPreviewFromModal() {
-            if (!currentQrRecordId) return;
-            const recId = currentQrRecordId;
-            closePatientQrModal();
-            enterPatientMode(recId, getSheetWebAppUrl(), true);
-        }
-        window.launchPatientPreviewFromModal = launchPatientPreviewFromModal;
+        // ==================== PERSONALIZED ELDERLY-FRIENDLY QR SLIP PRINTING (A4 4-UP / 5-UP & A5) ====================
+        function getRecordsForQrPrintSheet(primaryRec, sizeCode = 'A4_4', fillMode = 'single') {
+            if (!primaryRec) return [];
+            if (sizeCode === 'A5') return [primaryRec];
 
-        // ==================== PERSONALIZED ELDERLY-FRIENDLY QR SLIP PRINTING (A5 & A6) ====================
-        function buildPatientQrSlipMarkup(rec, shareUrl, sizeCode = 'A5') {
-            const isA5 = sizeCode !== 'A6';
+            const maxSlots = sizeCode === 'A4_5' ? 5 : 4;
+            if (fillMode === 'repeat') {
+                return Array.from({ length: maxSlots }, () => primaryRec);
+            }
+            if (fillMode === 'batch_day') {
+                const targetDate = normalizeThaiDateBE(primaryRec.dateBE);
+                const sameDayOthers = sortRecordsChronologically(records, 'asc').filter(r =>
+                    r.id !== primaryRec.id && normalizeThaiDateBE(r.dateBE) === targetDate
+                );
+                return [primaryRec, ...sameDayOthers].slice(0, maxSlots);
+            }
+            return [primaryRec];
+        }
+
+        function buildPatientQrSlipMarkup(rec, shareUrl, sizeCode = 'A4_4') {
             const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
             const cleanDate = normalizeThaiDateBE(rec.dateBE) || getCurrentThaiDateBE();
             const cleanTime = normalizeTimeHM(rec.time) || '--:--';
@@ -7292,10 +7329,53 @@ function doGet(e) {
             const cleanBoiler = recWin ? recWin.boilerOpenTime : (normalizeTimeHM(rec.boilerOpenTime) || '--:--');
             const cleanEndTime = recWin ? recWin.steamEndTime : (normalizeTimeHM(rec.steamEndTime) || '--:--');
             const occ = getRecordOccupantCount(rec);
-            const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=6&data=${encodeURIComponent(shareUrl)}`;
-            const qrFallbackUrl = `https://quickchart.io/qr?size=360&margin=2&text=${encodeURIComponent(shareUrl)}`;
+            const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=M&margin=8&data=${encodeURIComponent(shareUrl)}`;
+            const qrFallbackUrl = `https://quickchart.io/qr?size=300&ecLevel=M&margin=2&text=${encodeURIComponent(shareUrl)}`;
             const cleanNote = stripSheetMetaFromNote(rec.note);
 
+            // Compact Horizontal Strip Layout (5 Slips per 1 A4 Sheet)
+            if (sizeCode === 'A4_5') {
+                const stripNameHtml = occ === 2
+                    ? `<div class="strip-name">1) ${escapeHtml(rec.patientName || '-')} / 2) ${escapeHtml(rec.patientName2 || '-')}</div>`
+                    : `<div class="strip-name">${escapeHtml(rec.patientName || '-')}</div>`;
+                return `
+                    <div class="qr-slip-card size-a4-5">
+                        <div class="strip-left">
+                            <div class="strip-brand">🌿 บัตรคิวอบสมุนไพร</div>
+                            <div class="strip-hosp">รพ.ชัยนาทนเรนทร</div>
+                            <div class="strip-booth">🚪 ตู้อบ ${escapeHtml(boothCode)}</div>
+                            <div class="strip-date">📅 ${escapeHtml(cleanDate)}</div>
+                        </div>
+                        <div class="strip-center">
+                            ${stripNameHtml}
+                            <div class="strip-times">
+                                <span class="st-pill st-boiler">🔥 ตั้งหม้อ ${escapeHtml(cleanBoiler)} น.</span>
+                                <span class="st-pill st-start">🕒 เข้าอบ ${escapeHtml(cleanTime)} น.</span>
+                                <span class="st-pill st-end">🏁 เสร็จ ${escapeHtml(cleanEndTime)} น.</span>
+                            </div>
+                            <div class="strip-meta">
+                                <span>⏳ ${escapeHtml(rec.duration || '10 นาที 3 รอบ (พัก 5 น./รอบ)')}</span>
+                                <span>· 🌡️ ${escapeHtml(rec.temperature || DEFAULT_TEMPERATURE)}</span>
+                                ${rec.responsiblePerson ? `<span>· 👩‍⚕️ ${escapeHtml(rec.responsiblePerson)}</span>` : ''}
+                            </div>
+                            <div class="strip-credit">
+                                ${cleanNote ? `📝 ${escapeHtml(cleanNote)} · ` : ''}พัฒนาโดย วัชราภรณ์ อรุณเมือง (กระปุก) แพทย์แผนไทย
+                            </div>
+                        </div>
+                        <div class="strip-right">
+                            <div class="strip-qr-frame">
+                                <img src="${escapeHtml(qrImgUrl)}"
+                                    referrerpolicy="no-referrer"
+                                    onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = '${escapeHtml(qrFallbackUrl)}'; } else { this.onerror = null; this.src = 'https://placehold.co/160x160/e2e8f0/334155?text=QR'; }"
+                                    alt="QR Code นาฬิกาอบสมุนไพร" class="strip-qr-img">
+                            </div>
+                            <div class="strip-qr-cap">📱 สแกนดูนาฬิกา</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const isA5 = sizeCode === 'A5';
             const patientBlock = occ === 2
                 ? `
                     <div class="slip-patient-name">1) ${escapeHtml(rec.patientName || '-')}</div>
@@ -7308,7 +7388,7 @@ function doGet(e) {
                 `;
 
             return `
-                <div class="qr-slip-card ${isA5 ? 'size-a5' : 'size-a6'}">
+                <div class="qr-slip-card ${isA5 ? 'size-a5' : 'size-a4-4'}">
                     <!-- Cute Herbal Header -->
                     <div class="slip-header">
                         <div class="slip-header-badge">🌿 บัตรคิว &amp; นาฬิกาอบสมุนไพร 🌿</div>
@@ -7331,15 +7411,15 @@ function doGet(e) {
                     <!-- All Times Grid (Boiler / Steam Start / Steam End) -->
                     <div class="slip-times-grid">
                         <div class="slip-time-item time-boiler">
-                            <div class="slip-time-label">🔥 ตั้งหม้อ/เปิดตู้</div>
+                            <div class="slip-time-label">🔥 ตั้งหม้อ</div>
                             <div class="slip-time-value">${escapeHtml(cleanBoiler)} น.</div>
                         </div>
                         <div class="slip-time-item time-start">
-                            <div class="slip-time-label">🕒 เวลาเข้าอบ</div>
+                            <div class="slip-time-label">🕒 เข้าอบ</div>
                             <div class="slip-time-value">${escapeHtml(cleanTime)} น.</div>
                         </div>
                         <div class="slip-time-item time-end">
-                            <div class="slip-time-label">🏁 อบเสร็จสิ้น</div>
+                            <div class="slip-time-label">🏁 เสร็จสิ้น</div>
                             <div class="slip-time-value">${escapeHtml(cleanEndTime)} น.</div>
                         </div>
                     </div>
@@ -7376,7 +7456,7 @@ function doGet(e) {
                             <div class="slip-qr-title">📱 สแกนดูนาฬิกาจับเวลา</div>
                             <div class="slip-qr-step">1. เปิดกล้องมือถือ หรือ LINE</div>
                             <div class="slip-qr-step">2. ส่องที่รูป QR Code นี้</div>
-                            <div class="slip-qr-step">3. กดลิงก์เพื่อดูเวลานับถอยหลัง</div>
+                            <div class="slip-qr-step">3. กดลิงก์ดูเวลานับถอยหลัง</div>
                             <div class="slip-qr-tip">🔔 มีปุ่มเรียกเจ้าหน้าที่เมื่อร้อนเกินไป</div>
                         </div>
                     </div>
@@ -7389,128 +7469,316 @@ function doGet(e) {
             `;
         }
 
-        function getPatientQrSlipStyles(sizeCode = 'A5') {
-            const isA5 = sizeCode !== 'A6';
+        function buildPatientQrSheetMarkup(primaryRec, sizeCode = 'A4_4', fillMode = 'single') {
+            const targetRecords = getRecordsForQrPrintSheet(primaryRec, sizeCode, fillMode);
+            if (sizeCode === 'A5') {
+                return buildPatientQrSlipMarkup(primaryRec, buildPatientShareUrl(primaryRec.id), 'A5');
+            }
+            const slipsHtml = targetRecords.map(r =>
+                buildPatientQrSlipMarkup(r, buildPatientShareUrl(r.id), sizeCode)
+            ).join('');
+            const layoutClass = sizeCode === 'A4_5' ? 'layout-a4-5' : 'layout-a4-4';
+            return `<div class="qr-a4-sheet ${layoutClass}">${slipsHtml}</div>`;
+        }
+
+        function getPatientQrSlipStyles(sizeCode = 'A4_4') {
+            const isA5 = sizeCode === 'A5';
+            const isA4_5 = sizeCode === 'A4_5';
             return `
-                .qr-slip-card, .qr-slip-card * {
+                .qr-a4-sheet, .qr-a4-sheet *, .qr-slip-card, .qr-slip-card * {
                     box-sizing: border-box;
                     -webkit-print-color-adjust: exact !important;
                     print-color-adjust: exact !important;
+                }
+                .qr-a4-sheet {
+                    width: 100%;
+                    max-width: 198mm;
+                    background: #ffffff;
+                    border: 1px dashed #cbd5e1;
+                    border-radius: 12px;
+                    padding: 4mm;
+                    margin: 0 auto;
+                }
+                .qr-a4-sheet.layout-a4-4 {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 4mm;
+                    align-items: start;
+                }
+                .qr-a4-sheet.layout-a4-5 {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2.8mm;
                 }
                 .qr-slip-card {
                     width: 100%;
                     height: auto;
                     flex-shrink: 0;
                     background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 30%, #fffbeb 100%);
-                    border: 2.5px solid #059669;
-                    border-radius: ${isA5 ? '18px' : '16px'};
+                    border: 2px solid #059669;
+                    border-radius: ${isA5 ? '18px' : '12px'};
                     font-family: 'Sarabun', sans-serif;
                     color: #0f172a;
-                    box-shadow: 0 8px 24px rgba(5, 150, 105, 0.12);
+                    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.10);
                     page-break-inside: avoid;
                     break-inside: avoid;
                 }
                 .qr-slip-card.size-a5 {
                     max-width: 138mm;
                     padding: 10px 13px;
+                    border-width: 2.5px;
                 }
-                .qr-slip-card.size-a6 {
-                    max-width: 98mm;
-                    padding: 8px 10px;
+                .qr-slip-card.size-a4-4 {
+                    max-width: 100%;
+                    padding: 6px 8px;
+                    outline: 1px dashed #94a3b8;
+                    outline-offset: 1.5mm;
                 }
+                .qr-slip-card.size-a4-5 {
+                    display: flex;
+                    align-items: stretch;
+                    gap: 8px;
+                    padding: 6px 9px;
+                    min-height: 51mm;
+                    max-height: 53.5mm;
+                    overflow: hidden;
+                    outline: 1px dashed #94a3b8;
+                    outline-offset: 1.2mm;
+                }
+
+                /* ===== Compact Horizontal Strip (5 Slips / 1 A4) ===== */
+                .qr-slip-card.size-a4-5 .strip-left {
+                    width: 26%;
+                    flex-shrink: 0;
+                    background: linear-gradient(135deg, #047857 0%, #0d9488 100%);
+                    color: #ffffff;
+                    border-radius: 10px;
+                    padding: 6px 7px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    align-items: center;
+                    text-align: center;
+                    gap: 3px;
+                }
+                .qr-slip-card.size-a4-5 .strip-brand {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: 12px;
+                    color: #fef08a;
+                    line-height: 1.15;
+                }
+                .qr-slip-card.size-a4-5 .strip-hosp {
+                    font-size: 9.5px;
+                    color: #d1fae5;
+                    line-height: 1.1;
+                }
+                .qr-slip-card.size-a4-5 .strip-booth {
+                    margin-top: 2px;
+                    background: #fef3c7;
+                    color: #92400e;
+                    border: 1.5px solid #f59e0b;
+                    border-radius: 8px;
+                    padding: 2px 8px;
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: 14px;
+                    line-height: 1.15;
+                    width: 100%;
+                }
+                .qr-slip-card.size-a4-5 .strip-date {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 600;
+                    font-size: 11px;
+                    color: #ffffff;
+                }
+                .qr-slip-card.size-a4-5 .strip-center {
+                    flex: 1;
+                    min-width: 0;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 4px;
+                }
+                .qr-slip-card.size-a4-5 .strip-name {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: 17px;
+                    color: #0f172a;
+                    line-height: 1.15;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .qr-slip-card.size-a4-5 .strip-times {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 4px;
+                }
+                .qr-slip-card.size-a4-5 .st-pill {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-weight: 700;
+                    font-size: 11.5px;
+                    padding: 2px 6px;
+                    border-radius: 7px;
+                    border: 1.5px solid;
+                    line-height: 1.15;
+                }
+                .qr-slip-card.size-a4-5 .st-boiler {
+                    background: #fffbeb;
+                    border-color: #f59e0b;
+                    color: #92400e;
+                }
+                .qr-slip-card.size-a4-5 .st-start {
+                    background: #ecfdf5;
+                    border-color: #10b981;
+                    color: #065f46;
+                }
+                .qr-slip-card.size-a4-5 .st-end {
+                    background: #eff6ff;
+                    border-color: #3b82f6;
+                    color: #1e40af;
+                }
+                .qr-slip-card.size-a4-5 .strip-meta {
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    color: #334155;
+                    line-height: 1.25;
+                }
+                .qr-slip-card.size-a4-5 .strip-credit {
+                    font-size: 9px;
+                    color: #047857;
+                    font-weight: 600;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .qr-slip-card.size-a4-5 .strip-right {
+                    width: 21%;
+                    flex-shrink: 0;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 2px;
+                    border-left: 1.5px dashed #a7f3d0;
+                    padding-left: 7px;
+                }
+                .qr-slip-card.size-a4-5 .strip-qr-frame {
+                    background: #ffffff;
+                    border: 1.5px solid #059669;
+                    border-radius: 8px;
+                    padding: 2px;
+                }
+                .qr-slip-card.size-a4-5 .strip-qr-img {
+                    display: block;
+                    width: 82px;
+                    height: 82px;
+                    object-fit: contain;
+                }
+                .qr-slip-card.size-a4-5 .strip-qr-cap {
+                    font-family: 'Kanit', 'Sarabun', sans-serif;
+                    font-size: 10px;
+                    font-weight: 700;
+                    color: #047857;
+                    text-align: center;
+                    line-height: 1.1;
+                }
+
+                /* ===== Standard Vertical Card (A4 4-Up & A5) ===== */
                 .qr-slip-card .slip-header {
                     text-align: center;
                     background: linear-gradient(135deg, #047857 0%, #0d9488 100%);
                     color: #ffffff;
-                    border-radius: ${isA5 ? '14px' : '12px'};
-                    padding: ${isA5 ? '8px 10px' : '6px 8px'};
-                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                    border-radius: ${isA5 ? '14px' : '10px'};
+                    padding: ${isA5 ? '8px 10px' : '5px 6px'};
+                    margin-bottom: ${isA5 ? '8px' : '5px'};
                 }
                 .qr-slip-card .slip-header-badge {
                     font-family: 'Kanit', 'Sarabun', sans-serif;
                     font-weight: 700;
-                    font-size: ${isA5 ? '20px' : '15px'};
+                    font-size: ${isA5 ? '20px' : '13.5px'};
                     line-height: 1.2;
                     color: #fef08a;
                 }
                 .qr-slip-card .slip-hospital {
                     font-family: 'Kanit', 'Sarabun', sans-serif;
                     font-weight: 600;
-                    font-size: ${isA5 ? '13px' : '10.5px'};
-                    margin-top: 2px;
+                    font-size: ${isA5 ? '13px' : '9.5px'};
+                    margin-top: 1px;
                 }
                 .qr-slip-card .slip-hospital-sub {
-                    font-size: ${isA5 ? '12px' : '10px'};
+                    font-size: ${isA5 ? '12px' : '9px'};
                     color: #d1fae5;
                 }
                 .qr-slip-card .slip-top-pills {
                     display: flex;
-                    gap: ${isA5 ? '7px' : '5px'};
-                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                    gap: ${isA5 ? '7px' : '4px'};
+                    margin-bottom: ${isA5 ? '8px' : '5px'};
                 }
                 .qr-slip-card .slip-booth-pill, .qr-slip-card .slip-date-pill {
                     flex: 1;
                     text-align: center;
                     font-family: 'Kanit', 'Sarabun', sans-serif;
                     font-weight: 700;
-                    border-radius: ${isA5 ? '12px' : '10px'};
-                    padding: ${isA5 ? '6px 5px' : '5px 4px'};
-                    font-size: ${isA5 ? '18px' : '13.5px'};
+                    border-radius: ${isA5 ? '12px' : '8px'};
+                    padding: ${isA5 ? '6px 5px' : '4px 3px'};
+                    font-size: ${isA5 ? '18px' : '12px'};
                     line-height: 1.15;
                 }
                 .qr-slip-card .slip-booth-pill {
                     background: #fef3c7;
-                    border: 2px solid #d97706;
+                    border: 1.5px solid #d97706;
                     color: #92400e;
                 }
                 .qr-slip-card .slip-date-pill {
                     background: #e0f2fe;
-                    border: 2px solid #0284c7;
+                    border: 1.5px solid #0284c7;
                     color: #075985;
                 }
                 .qr-slip-card .slip-patient-box {
                     background: #ffffff;
-                    border: 2px dashed #10b981;
-                    border-radius: ${isA5 ? '14px' : '12px'};
-                    padding: ${isA5 ? '8px 10px' : '6px 8px'};
+                    border: 1.5px dashed #10b981;
+                    border-radius: ${isA5 ? '14px' : '10px'};
+                    padding: ${isA5 ? '8px 10px' : '5px 6px'};
                     text-align: center;
-                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                    margin-bottom: ${isA5 ? '8px' : '5px'};
                 }
                 .qr-slip-card .slip-section-label {
-                    font-size: ${isA5 ? '13px' : '10.5px'};
+                    font-size: ${isA5 ? '13px' : '9.5px'};
                     font-weight: 700;
                     color: #047857;
                 }
                 .qr-slip-card .slip-patient-name {
                     font-family: 'Kanit', 'Sarabun', sans-serif;
                     font-weight: 700;
-                    font-size: ${isA5 ? '25px' : '19px'};
+                    font-size: ${isA5 ? '25px' : '16.5px'};
                     color: #0f172a;
-                    line-height: 1.2;
-                    margin-top: 2px;
+                    line-height: 1.18;
+                    margin-top: 1px;
                     word-break: break-word;
                 }
                 .qr-slip-card .slip-patient-name-2 {
                     color: #3730a3;
-                    font-size: ${isA5 ? '21px' : '16.5px'};
+                    font-size: ${isA5 ? '21px' : '14.5px'};
                 }
                 .qr-slip-card .slip-patient-sub {
-                    font-size: ${isA5 ? '12px' : '10px'};
+                    font-size: ${isA5 ? '12px' : '9px'};
                     color: #475569;
                     font-weight: 600;
-                    margin-top: 2px;
+                    margin-top: 1px;
                 }
                 .qr-slip-card .slip-times-grid {
                     display: grid;
                     grid-template-columns: repeat(3, 1fr);
                     gap: ${isA5 ? '6px' : '4px'};
-                    margin-bottom: ${isA5 ? '8px' : '6px'};
+                    margin-bottom: ${isA5 ? '8px' : '5px'};
                 }
                 .qr-slip-card .slip-time-item {
-                    border-radius: ${isA5 ? '12px' : '10px'};
-                    padding: ${isA5 ? '6px 4px' : '5px 3px'};
+                    border-radius: ${isA5 ? '12px' : '8px'};
+                    padding: ${isA5 ? '6px 4px' : '4px 2px'};
                     text-align: center;
-                    border: 2px solid;
+                    border: 1.5px solid;
                 }
                 .qr-slip-card .slip-time-item.time-boiler {
                     background: #fffbeb;
@@ -7528,54 +7796,54 @@ function doGet(e) {
                     color: #1e40af;
                 }
                 .qr-slip-card .slip-time-label {
-                    font-size: ${isA5 ? '12px' : '9.5px'};
+                    font-size: ${isA5 ? '12px' : '8.5px'};
                     font-weight: 700;
                     line-height: 1.1;
                 }
                 .qr-slip-card .slip-time-value {
                     font-family: 'Kanit', 'Sarabun', sans-serif;
                     font-weight: 700;
-                    font-size: ${isA5 ? '19px' : '15px'};
-                    line-height: 1.2;
-                    margin-top: 2px;
+                    font-size: ${isA5 ? '19px' : '13px'};
+                    line-height: 1.15;
+                    margin-top: 1px;
                 }
                 .qr-slip-card .slip-details-box {
                     background: #f8fafc;
-                    border: 1.5px solid #cbd5e1;
-                    border-radius: ${isA5 ? '12px' : '10px'};
-                    padding: ${isA5 ? '7px 10px' : '5px 8px'};
-                    margin-bottom: ${isA5 ? '8px' : '6px'};
-                    font-size: ${isA5 ? '14px' : '11px'};
-                    line-height: 1.35;
+                    border: 1px solid #cbd5e1;
+                    border-radius: ${isA5 ? '12px' : '8px'};
+                    padding: ${isA5 ? '7px 10px' : '4px 6px'};
+                    margin-bottom: ${isA5 ? '8px' : '5px'};
+                    font-size: ${isA5 ? '14px' : '10px'};
+                    line-height: 1.28;
                 }
                 .qr-slip-card .slip-detail-line {
                     color: #1e293b;
                 }
                 .qr-slip-card .slip-note-line {
                     color: #92400e;
-                    margin-top: 2px;
+                    margin-top: 1px;
                 }
                 .qr-slip-card .slip-qr-section {
                     display: flex;
                     align-items: center;
-                    gap: ${isA5 ? '10px' : '8px'};
+                    gap: ${isA5 ? '10px' : '6px'};
                     background: #ffffff;
-                    border: 2px solid #059669;
-                    border-radius: ${isA5 ? '14px' : '12px'};
-                    padding: ${isA5 ? '8px 10px' : '6px 8px'};
-                    margin-bottom: ${isA5 ? '6px' : '5px'};
+                    border: 1.5px solid #059669;
+                    border-radius: ${isA5 ? '14px' : '10px'};
+                    padding: ${isA5 ? '8px 10px' : '5px 6px'};
+                    margin-bottom: ${isA5 ? '6px' : '4px'};
                 }
                 .qr-slip-card .slip-qr-frame {
                     flex-shrink: 0;
                     background: #ffffff;
-                    border: 2px solid #d1fae5;
-                    border-radius: 12px;
-                    padding: ${isA5 ? '4px' : '3px'};
+                    border: 1.5px solid #d1fae5;
+                    border-radius: 10px;
+                    padding: ${isA5 ? '4px' : '2px'};
                 }
                 .qr-slip-card .slip-qr-img {
                     display: block;
-                    width: ${isA5 ? '118px' : '90px'};
-                    height: ${isA5 ? '118px' : '90px'};
+                    width: ${isA5 ? '118px' : '74px'};
+                    height: ${isA5 ? '118px' : '74px'};
                     object-fit: contain;
                 }
                 .qr-slip-card .slip-qr-guide {
@@ -7585,34 +7853,35 @@ function doGet(e) {
                 .qr-slip-card .slip-qr-title {
                     font-family: 'Kanit', 'Sarabun', sans-serif;
                     font-weight: 700;
-                    font-size: ${isA5 ? '16.5px' : '12.5px'};
+                    font-size: ${isA5 ? '16.5px' : '11.5px'};
                     color: #047857;
-                    margin-bottom: ${isA5 ? '3px' : '2px'};
+                    margin-bottom: ${isA5 ? '3px' : '1px'};
                 }
                 .qr-slip-card .slip-qr-step {
-                    font-size: ${isA5 ? '13.5px' : '10.5px'};
+                    font-size: ${isA5 ? '13.5px' : '9.5px'};
                     font-weight: 600;
                     color: #1e293b;
-                    line-height: 1.3;
+                    line-height: 1.22;
                 }
                 .qr-slip-card .slip-qr-tip {
-                    margin-top: ${isA5 ? '4px' : '3px'};
+                    margin-top: ${isA5 ? '4px' : '2px'};
                     display: inline-block;
                     background: #fef2f2;
                     color: #b91c1c;
-                    border: 1.5px solid #fca5a5;
-                    border-radius: 8px;
-                    padding: ${isA5 ? '2.5px 7px' : '2px 5px'};
-                    font-size: ${isA5 ? '11.5px' : '9.5px'};
+                    border: 1px solid #fca5a5;
+                    border-radius: 6px;
+                    padding: ${isA5 ? '2.5px 7px' : '1.5px 4px'};
+                    font-size: ${isA5 ? '11.5px' : '8.5px'};
                     font-weight: 700;
                 }
                 .qr-slip-card .slip-footer {
                     text-align: center;
-                    font-size: ${isA5 ? '11px' : '9px'};
+                    font-size: ${isA5 ? '11px' : '8.5px'};
                     font-weight: 600;
                     color: #065f46;
-                    padding-top: 2px;
+                    padding-top: 1px;
                 }
+                ${isA4_5 ? '' : ''}
             `;
         }
 
@@ -7621,62 +7890,118 @@ function doGet(e) {
             const rec = records.find(r => r.id === currentQrPrintRecordId);
             if (!host || !rec) return;
 
-            const shareUrl = buildPatientShareUrl(rec.id);
-            const slipHtml = buildPatientQrSlipMarkup(rec, shareUrl, currentQrPrintSize);
+            const sheetHtml = buildPatientQrSheetMarkup(rec, currentQrPrintSize, currentQrA4FillMode);
             const slipCss = getPatientQrSlipStyles(currentQrPrintSize);
+            host.innerHTML = `<style>${slipCss}</style>${sheetHtml}`;
 
-            host.innerHTML = `<style>${slipCss}</style>${slipHtml}`;
-
+            const btnA4_4 = document.getElementById('printSizeBtn_A4_4');
+            const btnA4_5 = document.getElementById('printSizeBtn_A4_5');
             const btnA5 = document.getElementById('printSizeBtn_A5');
-            const btnA6 = document.getElementById('printSizeBtn_A6');
+            const fillBar = document.getElementById('patientQrA4FillModeBar');
             const hintEl = document.getElementById('printSizeHintText');
             const printLabelEl = document.getElementById('executePrintBtnLabel');
+
+            const isA4_4 = currentQrPrintSize === 'A4_4';
+            const isA4_5 = currentQrPrintSize === 'A4_5';
             const isA5 = currentQrPrintSize === 'A5';
 
-            if (btnA5 && btnA6) {
-                btnA5.className = isA5
-                    ? 'py-2.5 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2'
-                    : 'py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2';
-                btnA6.className = !isA5
-                    ? 'py-2.5 px-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2'
-                    : 'py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2';
+            if (btnA4_4) {
+                btnA4_4.className = isA4_4
+                    ? 'py-2 px-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5'
+                    : 'py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
             }
+            if (btnA4_5) {
+                btnA4_5.className = isA4_5
+                    ? 'py-2 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5'
+                    : 'py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
+            }
+            if (btnA5) {
+                btnA5.className = isA5
+                    ? 'py-2 px-3 rounded-2xl border-2 border-sky-600 bg-sky-50 text-sky-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5'
+                    : 'py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 text-slate-700 font-heading font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
+            }
+
+            if (fillBar) {
+                fillBar.classList.toggle('hidden', isA5);
+                fillBar.classList.toggle('flex', !isA5);
+            }
+
+            const maxSlots = isA4_5 ? 5 : 4;
+            const sameDayCount = Math.min(
+                maxSlots,
+                records.filter(r => normalizeThaiDateBE(r.dateBE) === normalizeThaiDateBE(rec.dateBE)).length
+            );
+            const btnSingle = document.getElementById('a4FillBtn_single');
+            const btnBatch = document.getElementById('a4FillBtn_batch_day');
+            const btnRepeat = document.getElementById('a4FillBtn_repeat');
+
+            if (btnBatch) btnBatch.textContent = `รวมคิววันเดียวกัน (${sameDayCount}/${maxSlots} ใบ)`;
+            if (btnRepeat) btnRepeat.textContent = `ซ้ำคนนี้เต็มแผ่น (${maxSlots} ใบ)`;
+
+            [
+                { el: btnSingle, key: 'single' },
+                { el: btnBatch, key: 'batch_day' },
+                { el: btnRepeat, key: 'repeat' }
+            ].forEach(({ el, key }) => {
+                if (!el) return;
+                const active = currentQrA4FillMode === key;
+                el.className = active
+                    ? 'px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-700 shadow-sm transition'
+                    : 'px-2.5 py-1 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition';
+            });
+
             if (hintEl) {
-                hintEl.textContent = isA5
-                    ? 'แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นขนาด A5 แนวตั้ง (Portrait) และติ๊ก "กราฟิกพื้นหลัง (Background graphics)"'
-                    : 'แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นขนาด A6 แนวตั้ง (ประหยัดกระดาษ 1 แผ่น A4 พิมพ์ได้ 4 ใบ) และติ๊ก "กราฟิกพื้นหลัง"';
+                if (isA4_5) {
+                    hintEl.textContent = 'แนะนำ: พิมพ์บนกระดาษ A4 แนวตั้ง (1 แผ่นตัดได้ 5 ใบแนวนอน คุ้มค่ากระดาษที่สุด) และติ๊ก "กราฟิกพื้นหลัง"';
+                } else if (isA4_4) {
+                    hintEl.textContent = 'แนะนำ: พิมพ์บนกระดาษ A4 แนวตั้ง (1 แผ่นตัดได้ 4 ใบ ขนาด A6 ตัวชัด) และติ๊ก "กราฟิกพื้นหลัง"';
+                } else {
+                    hintEl.textContent = 'แนะนำ: ตั้งค่าเครื่องพิมพ์เป็นขนาด A5 แนวตั้ง (Portrait) และติ๊ก "กราฟิกพื้นหลัง (Background graphics)"';
+                }
             }
             if (printLabelEl) {
-                printLabelEl.textContent = isA5 ? 'สั่งพิมพ์ใบ QR (A5 ตัวใหญ่พิเศษ)' : 'สั่งพิมพ์ใบ QR (A6 ประหยัดกระดาษ)';
+                printLabelEl.textContent = isA4_5
+                    ? 'สั่งพิมพ์ (A4 ตัด 5 ใบ)'
+                    : isA4_4
+                        ? 'สั่งพิมพ์ (A4 ตัด 4 ใบ)'
+                        : 'สั่งพิมพ์ใบ QR (A5 ตัวใหญ่พิเศษ)';
             }
         }
 
-        function openPatientQrPrintPreview(sizeCode = 'A5') {
+        function openPatientQrPrintPreview(sizeCode = 'A4_4') {
             if (!currentQrRecordId) return;
             currentQrPrintRecordId = currentQrRecordId;
-            currentQrPrintSize = sizeCode === 'A6' ? 'A6' : 'A5';
+            currentQrPrintSize = ['A4_4', 'A4_5', 'A5'].includes(sizeCode) ? sizeCode : 'A4_4';
+            currentQrA4FillMode = 'single';
             renderPatientQrPrintPreview();
             document.getElementById('patientQrPrintModal')?.classList.remove('hidden');
         }
         window.openPatientQrPrintPreview = openPatientQrPrintPreview;
 
         function selectPatientQrPrintSize(sizeCode) {
-            currentQrPrintSize = sizeCode === 'A6' ? 'A6' : 'A5';
+            currentQrPrintSize = ['A4_4', 'A4_5', 'A5'].includes(sizeCode) ? sizeCode : 'A4_4';
             renderPatientQrPrintPreview();
         }
         window.selectPatientQrPrintSize = selectPatientQrPrintSize;
+
+        function selectPatientQrA4FillMode(mode) {
+            currentQrA4FillMode = ['single', 'batch_day', 'repeat'].includes(mode) ? mode : 'single';
+            renderPatientQrPrintPreview();
+        }
+        window.selectPatientQrA4FillMode = selectPatientQrA4FillMode;
 
         function closePatientQrPrintModal() {
             document.getElementById('patientQrPrintModal')?.classList.add('hidden');
         }
         window.closePatientQrPrintModal = closePatientQrPrintModal;
 
-        function buildStandaloneQrPrintDocument(rec, shareUrl, sizeCode = 'A5') {
-            const isA5 = sizeCode !== 'A6';
-            const slipHtml = buildPatientQrSlipMarkup(rec, shareUrl, sizeCode);
+        function buildStandaloneQrPrintDocument(rec, sizeCode = 'A4_4', fillMode = 'single') {
+            const isA5 = sizeCode === 'A5';
+            const sheetHtml = buildPatientQrSheetMarkup(rec, sizeCode, fillMode);
             const slipCss = getPatientQrSlipStyles(sizeCode);
             const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
-            const docTitle = `ใบ QR นาฬิกาอบสมุนไพร - ตู้ ${boothCode} (${isA5 ? 'A5' : 'A6'})`;
+            const labelMap = { A4_4: 'A4 ตัด 4 ใบ', A4_5: 'A4 ตัด 5 ใบ', A5: 'A5 ตัวใหญ่พิเศษ' };
+            const docTitle = `ใบ QR นาฬิกาอบสมุนไพร - ตู้ ${boothCode} (${labelMap[sizeCode] || 'A4'})`;
 
             return `<!DOCTYPE html>
 <html lang="th">
@@ -7689,8 +8014,8 @@ function doGet(e) {
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         @page {
-            size: ${isA5 ? 'A5 portrait' : 'A6 portrait'};
-            margin: ${isA5 ? '5mm' : '3.5mm'};
+            size: ${isA5 ? 'A5 portrait' : 'A4 portrait'};
+            margin: ${isA5 ? '5mm' : '5mm'};
         }
         * {
             box-sizing: border-box;
@@ -7709,7 +8034,7 @@ function doGet(e) {
         }
         .print-toolbar {
             width: 100%;
-            max-width: ${isA5 ? '138mm' : '98mm'};
+            max-width: ${isA5 ? '138mm' : '198mm'};
             display: flex;
             gap: 8px;
             justify-content: center;
@@ -7743,21 +8068,25 @@ function doGet(e) {
             .print-toolbar {
                 display: none !important;
             }
-            .qr-slip-card {
-                box-shadow: none !important;
+            .qr-a4-sheet {
                 max-width: 100% !important;
                 width: 100% !important;
-                margin: 0 auto !important;
+                padding: 0 !important;
+                border: none !important;
+                margin: 0 !important;
+            }
+            .qr-slip-card {
+                box-shadow: none !important;
             }
         }
     </style>
 </head>
 <body>
     <div class="print-toolbar">
-        <button type="button" class="btn-print-now" onclick="window.print()">🖨️ กดสั่งพิมพ์ (${isA5 ? 'A5 ตัวใหญ่พิเศษ' : 'A6 ประหยัดกระดาษ'})</button>
+        <button type="button" class="btn-print-now" onclick="window.print()">🖨️ กดสั่งพิมพ์ (${escapeHtml(labelMap[sizeCode] || 'A4')})</button>
         <button type="button" class="btn-close-win" onclick="window.close()">ปิด</button>
     </div>
-    ${slipHtml}
+    ${sheetHtml}
     <script>
         (function () {
             var printed = false;
@@ -7770,14 +8099,22 @@ function doGet(e) {
                 } catch (e) {}
             }
             window.addEventListener('load', function () {
-                var img = document.querySelector('.slip-qr-img');
-                if (img && !img.complete) {
-                    img.addEventListener('load', function () { setTimeout(doPrint, 250); });
-                    img.addEventListener('error', function () { setTimeout(doPrint, 250); });
-                    setTimeout(doPrint, 1800);
-                } else {
+                var imgs = Array.prototype.slice.call(document.querySelectorAll('img'));
+                var pending = imgs.filter(function (im) { return !im.complete; });
+                if (pending.length === 0) {
                     setTimeout(doPrint, 250);
+                    return;
                 }
+                var doneCount = 0;
+                function onOneDone() {
+                    doneCount += 1;
+                    if (doneCount >= pending.length) setTimeout(doPrint, 250);
+                }
+                pending.forEach(function (im) {
+                    im.addEventListener('load', onOneDone);
+                    im.addEventListener('error', onOneDone);
+                });
+                setTimeout(doPrint, 2200);
             });
         })();
     <\/script>
@@ -7789,31 +8126,28 @@ function doGet(e) {
             const rec = records.find(r => r.id === currentQrPrintRecordId);
             if (!rec) return;
 
-            const isA5 = currentQrPrintSize !== 'A6';
-            const shareUrl = buildPatientShareUrl(rec.id);
-            const slipHtml = buildPatientQrSlipMarkup(rec, shareUrl, currentQrPrintSize);
+            const isA5 = currentQrPrintSize === 'A5';
+            const sheetHtml = buildPatientQrSheetMarkup(rec, currentQrPrintSize, currentQrA4FillMode);
             const slipCss = getPatientQrSlipStyles(currentQrPrintSize);
 
-            // Prepare current document print area as well (so Ctrl+P or fallback print always works)
             const pageStyleEl = document.getElementById('dynamicQrPrintPageStyle');
             if (pageStyleEl) {
                 pageStyleEl.textContent = `
                     @page {
-                        size: ${isA5 ? 'A5 portrait' : 'A6 portrait'};
-                        margin: ${isA5 ? '5mm' : '3.5mm'};
+                        size: ${isA5 ? 'A5 portrait' : 'A4 portrait'};
+                        margin: 5mm;
                     }
                     ${slipCss}
                 `;
             }
             const printRoot = document.getElementById('qrPrintSheetRoot');
             if (printRoot) {
-                printRoot.innerHTML = slipHtml;
+                printRoot.innerHTML = sheetHtml;
             }
 
-            // Method 1: Open a dedicated standalone print window synchronously (works on desktop, mobile & preview)
             try {
-                const standaloneDoc = buildStandaloneQrPrintDocument(rec, shareUrl, currentQrPrintSize);
-                const printWin = window.open('', '_blank', 'width=840,height=960,scrollbars=yes');
+                const standaloneDoc = buildStandaloneQrPrintDocument(rec, currentQrPrintSize, currentQrA4FillMode);
+                const printWin = window.open('', '_blank', 'width=900,height=980,scrollbars=yes');
                 if (printWin && printWin.document) {
                     printWin.document.open();
                     printWin.document.write(standaloneDoc);
@@ -7825,7 +8159,6 @@ function doGet(e) {
                 console.warn('Popup print window unavailable, falling back to direct print:', err);
             }
 
-            // Method 2: Synchronous direct window.print() (preserves user gesture when popups are blocked)
             try {
                 window.focus();
                 window.print();
@@ -7840,8 +8173,7 @@ function doGet(e) {
             const rec = records.find(r => r.id === currentQrPrintRecordId);
             if (!rec) return;
 
-            const shareUrl = buildPatientShareUrl(rec.id);
-            const standaloneDoc = buildStandaloneQrPrintDocument(rec, shareUrl, currentQrPrintSize);
+            const standaloneDoc = buildStandaloneQrPrintDocument(rec, currentQrPrintSize, currentQrA4FillMode);
             const boothCode = normalizeBoothCode(rec.booth || '01') || '01';
             const fileName = `QR_ตู้${boothCode}_${currentQrPrintSize}.html`;
 
